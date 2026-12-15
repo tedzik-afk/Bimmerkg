@@ -1,0 +1,10 @@
+BIMMERKINGZ — POPRAWKA 6 GRAFIK USLUG
+
+Rozwiazanie: szesc osobnych zdjec bez wtopionych napisow, zamiast wycinkow z wizualizacji.
+
+NAJBEZPIECZNIEJ: wgraj z folderu assets tylko service-1.webp ... service-6.webp oraz style.css do /www/assets na OVH.
+Zrob kopie tych siedmiu obecnych plikow przed nadpisaniem.
+Nie usuwaj panel/data, media, index.php ani zadnych innych plikow.
+Pozniej zrob Ctrl+F5 w przegladarce.
+Grafiki sa ilustracyjne AI, nie sa dokumentacja prawdziwych napraw.
+Jesli wybrane obrazy sa ustawione w panelu CMS jako osobne nadpisania, nalezy takze podmienic je w panelu albo usunac stare nadpisania zdjec dla tych kart.

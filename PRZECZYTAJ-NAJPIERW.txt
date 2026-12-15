@@ -1,0 +1,21 @@
+BIMMERKINGZ — NAPRAWA SSR I DIAGNOSTYKA OVH
+
+WAŻNE: PACZKA NIE JEST WDROŻONA. NIE ZNAMY JESZCZE PRZYCZYNY ZŁEJ ODPOWIEDZI PUBLICZNEGO SERWERA.
+
+POPRAWKI W PLIKACH:
+- numer 883 133 330 i Folwarecka 44, 44-240 Żory znajdują się w HTML generowanym przez PHP, bez JavaScript.
+- dane kontaktowe panelu są dostępne już na etapie odpowiedzi PHP, w tym numer w JSON-LD AutoRepair.
+- poprawka niezdefiniowanej zmiennej $safePath w przełączniku języków.
+- awaryjna obsługa serwera bez PHP mbstring, żeby panel nie kończył się błędem krytycznym.
+- zachowane tytuły, opisy, canonical, sitemap, hreflang, schema z poprzedniej paczki.
+
+TEST SERWERA: po wgraniu pliku kontrola-f89a31986f.php bezpośrednio do folderu www, wejdź pod
+https://bimmerkingz.pl/kontrola-f89a31986f.php
+Jeżeli ten test się nie otwiera, problem jest przed aplikacją (DNS, HTTPS, hosting, .htaccess, PHP).
+Jeżeli pokazuje PHP 8+, a zwykła strona nie działa, potrzebny jest log błędów OVH z momentu otwarcia strony.
+USUŃ plik kontrola-f89a31986f.php po diagnozie.
+
+UWAGA NA DANE: przed zmianą zrób kopię obecnego www. NIE NADPISUJ panel/data/owner.php, panel/data/site.json, panel/data/projects.php ani media/ (zdjęcia). Folderu warsztat nie ruszaj.
+Instaluj zawartość ZIP do katalogu www, nie cały katalog nadrzędny.
+
+Jeżeli po wgraniu brak odpowiedzi również na kontrola-f89a31986f.php, nie należy ponownie wgrywać strony: trzeba zdiagnozować DNS/SSL/hosting/.htaccess.

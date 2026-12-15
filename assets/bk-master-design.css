@@ -1,0 +1,71 @@
+/* BIMMERKINGZ — final master design. Contains no visualized text inside images. */
+:root{--bk-gold:#d7ad70;--bk-cream:#f4efe6;--bk-stroke:rgba(220,174,103,.2)}
+body{background:#08090a!important;color:var(--bk-cream);-webkit-font-smoothing:antialiased!important}
+/* Reset all competing legacy brand rules. No negative top offsets, no skew or cropping. */
+header.topbar{height:102px!important;min-height:102px!important;position:relative!important;top:auto!important;overflow:visible!important;background:#090a0b!important;box-shadow:0 1px rgba(213,159,76,.36)!important;z-index:50!important}
+header.topbar .topbar-inner{display:flex!important;align-items:center!important;justify-content:space-between!important;height:102px!important;min-height:102px!important;overflow:visible!important;gap:26px!important}
+header.topbar a.wordmark{display:flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:flex-start!important;flex-direction:row!important;gap:13px!important;min-width:0!important;max-width:420px!important;width:auto!important;height:96px!important;min-height:96px!important;margin:0!important;padding:5px 0!important;top:0!important;bottom:auto!important;position:relative!important;overflow:visible!important;line-height:normal!important;font-style:normal!important;font-weight:700!important;white-space:normal!important;transform:none!important;filter:none!important;background:none!important;text-shadow:none!important;box-shadow:none!important}
+header.topbar a.wordmark:after{display:none!important;content:none!important}
+.topbar .wordmark .bk-symbol{display:flex!important;flex:0 0 43px!important;align-items:center!important;justify-content:center!important;width:43px!important;height:52px!important;position:static!important;overflow:visible!important;color:#dcb775!important;filter:drop-shadow(0 2px 7px #b7853444)}
+.topbar .wordmark .bk-symbol svg{width:42px!important;height:42px!important;display:block!important;stroke-width:1.5!important}
+.topbar .wordmark .bk-identity{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:7px!important;min-width:0!important;overflow:visible!important}
+.topbar .wordmark .bk-identity .brand-line{display:block!important;position:static!important;max-width:100%!important;font:italic 850 clamp(23px,2.1vw,36px)/1.08 Arial,Helvetica,sans-serif!important;letter-spacing:-.065em!important;white-space:nowrap!important;transform:none!important;filter:none!important;text-shadow:0 2px 5px #000!important;background:linear-gradient(180deg,#faf9ef 0%,#e7d4ad 43%,#b68a4e 57%,#f3d6a1 76%,#ac7d43 100%)!important;background-clip:text!important;-webkit-background-clip:text!important;-webkit-text-fill-color:transparent!important}
+.topbar .wordmark .bk-identity .brand-line span{font:inherit!important;color:inherit!important;-webkit-text-fill-color:inherit!important}
+.topbar .wordmark .bk-identity small{display:block!important;position:static!important;margin:0!important;padding:0!important;line-height:1.35!important;font:700 clamp(7px,.65vw,10px)/1.35 Arial,Helvetica,sans-serif!important;letter-spacing:.20em!important;white-space:nowrap!important;color:#ddba7e!important;-webkit-text-fill-color:#ddba7e!important;transform:none!important}
+.topbar .topnav{display:flex;align-items:center!important;gap:clamp(12px,1.5vw,28px)!important;min-width:0!important;margin-left:auto!important}
+.topbar .topnav>a{font:600 clamp(11px,.85vw,13px)/1.3 Arial,Helvetica,sans-serif!important;letter-spacing:.025em!important}
+.topbar .lang-switch{flex-shrink:0!important}
+/* Consistent restrained editorial page heroes, with selected category image. */
+.subpage:not(.bk-contact-page) .subhero{width:100%!important;max-width:none!important;position:relative!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;padding:clamp(70px,7vw,106px) max(5.5vw,calc((100vw - 1320px)/2))!important;min-height:370px!important;background:#0d0e10!important;isolation:isolate!important;overflow:hidden!important;border-bottom:1px solid var(--bk-stroke)!important}
+.subpage:not(.bk-contact-page) .subhero:before{position:absolute!important;inset:0!important;z-index:-1!important;content:''!important;background:linear-gradient(90deg,#08090afd 0%,#08090af8 35%,#08090aaf 57%,#08090a44 85%,#08090a30 100%)!important}
+.subpage:not(.bk-contact-page) .subhero:after{z-index:-2!important;inset:0 0 0 auto!important;width:58%!important;height:100%!important;opacity:1!important;filter:brightness(.9) saturate(.85)!important;mask-image:none!important;background-position:50% 50%!important;background-size:cover!important}
+.subpage:not(.bk-contact-page) .subhero .overline{font:750 11px/1.55 Arial,sans-serif!important;letter-spacing:.24em!important;color:var(--bk-gold)!important}
+.subpage:not(.bk-contact-page) .subhero h1{font:650 clamp(42px,4.25vw,66px)/1.08 Arial,Helvetica,sans-serif!important;letter-spacing:-.047em!important;max-width:780px!important;min-width:0!important;margin:20px 0 18px!important;text-wrap:balance!important;overflow-wrap:break-word!important;word-break:normal!important;text-shadow:none!important}
+.subpage:not(.bk-contact-page) .subhero h1 em{color:var(--bk-gold)!important;-webkit-text-fill-color:var(--bk-gold)!important}
+.subpage:not(.bk-contact-page) .subhero>p{font:400 clamp(16px,1.18vw,19px)/1.6 Arial,Helvetica,sans-serif!important;max-width:590px!important;color:#d0cbc3!important;margin:0!important}
+/* Each category has a distinct real photo (not a rendered page screenshot). */
+body.page-serwis .subhero:after{background-image:url('/assets/service-1.webp')!important}
+body.page-realizacje .subhero:after{background-image:url('/assets/editorial-cars.webp')!important}
+body.page-poradniki .subhero:after{background-image:url('/assets/service-2.webp')!important}
+body.page-o-nas .subhero:after{background-image:url('/assets/hero-workshop.webp')!important}
+body.service-remonty-silnikow .subhero:after{background-image:url('/assets/service-1.webp')!important}
+body.service-diagnostyka .subhero:after{background-image:url('/assets/service-2.webp')!important}
+body.service-elektronika-kodowanie .subhero:after{background-image:url('/assets/service-3.webp')!important}
+body.service-skrzynie-biegow .subhero:after{background-image:url('/assets/service-4.webp')!important}
+body.service-zawieszenie .subhero:after{background-image:url('/assets/service-5.webp')!important}
+body.service-m-power .subhero:after{background-image:url('/assets/service-6.webp')!important}
+body.service-rozrzady .subhero:after{background-image:url('/assets/service-1.webp')!important}
+/* Balanced cards, real DOM headings, fully visible imagery and text. */
+.subpage .service-grid,.services-home .service-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:22px!important}
+.service-grid .service-card,.subpage .service-grid .service-card{position:relative!important;display:flex!important;flex-direction:column!important;height:auto!important;min-height:0!important;overflow:hidden!important;border:1px solid #cfad7940!important;border-radius:14px!important;background:#141517!important;box-shadow:0 20px 50px #0006!important;transform:none!important;transition:border-color .25s,transform .25s!important}
+.service-grid .service-card:hover{transform:translateY(-5px)!important;border-color:#d1ad78a6!important}
+.service-grid .service-card>img{position:relative!important;inset:auto!important;width:100%!important;height:auto!important;aspect-ratio:16/10!important;object-fit:cover!important;object-position:center!important;filter:brightness(.87) saturate(.92)!important;transform:none!important}
+.service-grid .service-card:after{display:none!important}
+.service-grid .service-card-content{position:relative!important;inset:auto!important;display:grid!important;grid-template-columns:34px minmax(0,1fr) 19px!important;grid-template-rows:auto auto!important;align-items:center!important;column-gap:11px!important;row-gap:12px!important;padding:25px!important;min-height:150px!important;max-width:none!important;background:linear-gradient(140deg,#191a1c,#111213)!important;transform:none!important}
+.service-grid .service-card-content>.icon{grid-area:1/1/2/2!important;width:30px!important;height:30px!important;color:var(--bk-gold)!important}
+.service-grid .service-card-content strong{grid-area:1/2/2/3!important;font:650 clamp(16px,1.3vw,20px)/1.22 Arial,sans-serif!important;letter-spacing:-.02em!important;text-wrap:balance!important;color:#f7f5f0!important}
+.service-grid .service-card-content small{grid-area:2/1/3/4!important;margin:0!important;padding:0!important;display:block!important;font:400 13px/1.6 Arial,sans-serif!important;color:#c9c7c3!important;max-width:100%!important}
+.service-grid .service-card-content .card-arrow{grid-area:1/3/2/4!important;position:static!important;color:var(--bk-gold)!important;align-self:center!important}
+.subpage .section h2,.subpage .detail-layout h2,.subpage .project-detail h2{font-family:Arial,Helvetica,sans-serif!important;font-weight:650!important;letter-spacing:-.035em!important;line-height:1.17!important;text-wrap:balance!important}
+.subpage .detail-layout{display:grid!important;grid-template-columns:1.15fr 1fr!important;gap:clamp(30px,5vw,78px)!important;align-items:center!important}
+.subpage .detail-layout>img{width:100%!important;aspect-ratio:5/4!important;min-height:0!important;object-fit:cover!important;border-radius:14px!important}
+.subpage .service-seo-content{display:grid!important;grid-template-columns:1fr 1fr!important;gap:clamp(24px,4vw,80px)!important;border-top:1px solid var(--bk-stroke)!important}
+.subpage .service-seo-content>div{border-left:2px solid #cba26377!important;padding:0 12px 0 25px!important}
+.subpage .bk-service-faq{border-top:1px solid var(--bk-stroke)!important}
+.subpage .bk-faq-list details{border-radius:10px!important;background:#151617!important;margin-bottom:13px!important}
+.subpage .project-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:22px!important}
+.subpage .project-tile{min-height:300px!important;border:1px solid #c99a583b!important;border-radius:13px!important}
+.subpage .project-tile img{object-fit:cover!important;object-position:center!important}
+.subpage .bk-articles-grid{gap:22px!important}
+.subpage .bk-article-card{border-radius:14px!important;overflow:hidden!important;border:1px solid #c99a583b!important}
+.subpage .bk-article-card>div{padding:25px!important}
+.subpage .bk-article-card h2{font-size:clamp(21px,1.7vw,28px)!important;line-height:1.23!important;letter-spacing:-.03em!important}
+.subpage .bk-article{max-width:860px!important;margin:0 auto!important}
+.subpage .bk-article .article-body{font-size:17px!important;line-height:1.85!important}
+.bk-contact-page .bk-contact-intro h1{font:650 clamp(38px,4.3vw,64px)/1.13 Arial,sans-serif!important;letter-spacing:-.042em!important}
+.bk-contact-page .bk-contact-number{font:650 clamp(40px,4.2vw,64px)/1.1 Arial,sans-serif!important;letter-spacing:-.04em!important}
+.bk-contact-page .bk-contact-location{background:linear-gradient(145deg,#1b1a18,#0f1112)!important;box-shadow:0 20px 42px #0006!important}
+@media(max-width:1120px){header.topbar .topnav{gap:12px!important}header.topbar .topnav>a{font-size:11px!important}.topbar .wordmark .bk-identity .brand-line{font-size:26px!important}.topbar .wordmark .bk-symbol{flex-basis:34px!important;width:34px!important}.topbar .wordmark .bk-symbol svg{width:32px!important}}
+@media(max-width:900px){header.topbar,header.topbar .topbar-inner{height:86px!important;min-height:86px!important}header.topbar a.wordmark{height:80px!important;min-height:80px!important}.topbar .topnav{top:86px!important}.topbar .wordmark .bk-identity .brand-line{font-size:25px!important}.subpage .service-grid,.services-home .service-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.subpage:not(.bk-contact-page) .subhero{min-height:330px!important;padding:65px 38px!important}.subpage:not(.bk-contact-page) .subhero:after{width:66%!important}}
+@media(max-width:760px){header.topbar,header.topbar .topbar-inner{height:80px!important;min-height:80px!important}header.topbar a.wordmark{height:74px!important;min-height:74px!important;gap:7px!important}.topbar .wordmark .bk-symbol{flex-basis:26px!important;width:26px!important}.topbar .wordmark .bk-symbol svg{width:25px!important;height:25px!important}.topbar .wordmark .bk-identity .brand-line{font-size:clamp(19px,4vw,25px)!important}.topbar .wordmark .bk-identity small{font-size:7px!important;letter-spacing:.12em!important}.topbar .topnav{top:80px!important}.subpage:not(.bk-contact-page) .subhero{min-height:375px!important;padding:48px 24px!important;justify-content:flex-end!important}.subpage:not(.bk-contact-page) .subhero:after{width:100%!important;opacity:.67!important}.subpage:not(.bk-contact-page) .subhero:before{background:linear-gradient(0deg,#08090afe 0%,#08090ae8 50%,#08090a77 100%)!important}.subpage:not(.bk-contact-page) .subhero h1{font-size:clamp(34px,8vw,50px)!important}.subpage .detail-layout{grid-template-columns:1fr!important}.subpage .service-seo-content{grid-template-columns:1fr!important;gap:25px!important}.bk-contact-layout{grid-template-columns:1fr!important}}
+@media(max-width:560px){header.topbar .topbar-inner{gap:9px!important}header.topbar a.wordmark{gap:5px!important}.topbar .wordmark .bk-symbol{flex-basis:22px!important;width:22px!important}.topbar .wordmark .bk-symbol svg{width:21px!important;height:21px!important}.topbar .wordmark .bk-identity .brand-line{font-size:clamp(16px,4.5vw,21px)!important}.topbar .wordmark .bk-identity small{font-size:6px!important;letter-spacing:.075em!important}.subpage .service-grid,.services-home .service-grid,.subpage .project-grid{grid-template-columns:1fr!important}.service-grid .service-card-content{padding:21px!important}.subpage:not(.bk-contact-page) .subhero{padding:48px 20px!important}.subpage:not(.bk-contact-page) .subhero h1{font-size:clamp(31px,8.5vw,42px)!important}.subpage .service-seo-content>div{padding-left:17px!important}}

@@ -1,0 +1,18 @@
+RAPORT-TESTY-2026.txt
+DATA: 20.11.2026
+BAZA: BIMMERKINGZ-SEO-SLASK-KONTROLA-KONCOWA-2026.zip
+
+Automatyczny test przez lokalny serwer PHP 127.0.0.1:18762:
+55 z 55 adresów sitemap => HTTP 200, canonical, H1, meta title/description, jeden JSON-LD poprawny składniowo; brak duplikatów meta i URL.
+20 stron miast w sitemap; 75 miast wymienionych w katalogu regionalnym (w tym 20 z dedykowanymi adresami).
+55 przetestowanych wewnętrznych linków, 11 zasobów; 0 wykrytych błędów.
+Wybrane błędne adresy: HTTP 404, noindex. Przekierowania trailing slash i /en sprawdzone.
+PHP lint: wszystkie pliki bez błędów.
+Chromium: screenshot nieukończony, przekroczono limit czasu; nie oznaczono jako zaliczony.
+Test na produkcji: NIE przeprowadzono. Indexing Google: NIE sprawdzono.
+
+Pliki zmodyfikowane względem ostatniej paczki: 
+index.php
+panel/local-seo-extra.json
+Pliki dodane: 
+SEO-AUDYT-WDROZENIOWY-2026.txt

@@ -1,0 +1,25 @@
+BIMMERKINGZ — PORADNIKI + DYNAMICZNA SITEMAP + SEO REALIZACJI
+
+NOWE:
+- Poradniki w /panel/ — dodawanie, edycja, usuwanie i zdjęcie główne.
+- Strony /poradniki i /poradniki/slug, wersje /en/poradniki.
+- Treści artykułów i realizacji są generowane przez PHP w HTML (SSR).
+- Każdy artykuł ma własny title, opis SEO, canonical, hreflang, schema Article i breadcrumbs.
+- Realizacje też mają unikatowe title i opis oraz Article schema.
+- /sitemap.xml jest generowany dynamicznie przez sitemap.php: PL/EN, aktualne realizacje i poradniki.
+- Menu i stopka prowadzą do działu Poradniki. Zero fikcyjnych wpisów.
+
+BEZPIECZNA INSTALACJA OVH:
+1. Przed zmianą wykonaj kopię CAŁEGO katalogu www oraz panel/data i media.
+2. Nie usuwaj folderów panel/data, media/realizacje ani media/site z hostingu.
+3. Rozpakuj ZIP lokalnie; wgraj jego ZAWARTOŚĆ do istniejącego folderu www, nadpisując pliki kodu i stylów.
+4. Jeśli katalogi panel/data lub media istnieją, zachowaj ich obecną zawartość — nie zastępuj danych istniejących użytkowników.
+5. Stwórz katalog media/poradniki jeśli go brakuje; wgraj jego .htaccess.
+6. Zaloguj się pod https://bimmerkingz.pl/panel/ i otwórz sekcję Poradniki.
+7. Sprawdź https://bimmerkingz.pl/poradniki oraz https://bimmerkingz.pl/sitemap.xml.
+8. W Google Search Console zgłoś mapę witryny https://bimmerkingz.pl/sitemap.xml.
+
+WYMAGANIA: PHP 8+; obsługa .htaccess/rewrite, poprawne prawa zapisu panel/data i media/poradniki.
+TESTY: php -l OK; PHP built-in server: listy i strony artykułów HTTP 200; sitemap.php poprawny XML.
+UWAGA: lokalny serwer PHP nie przetwarza .htaccess — /sitemap.xml należy zweryfikować na OVH.
+UWAGA: Google nie gwarantuje pozycji ani czasu indeksowania.

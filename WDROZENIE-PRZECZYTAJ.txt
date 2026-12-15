@@ -1,0 +1,10 @@
+BIMMERKINGZ — poprawka układu, zdjęć usług i Google Maps
+
+1. Zachowaj kopię folderu www oraz danych panelu.
+2. Wgraj pliki do głównego katalogu www (bez folderu nadrzędnego).
+3. NIE NADPISUJ ani nie usuwaj: panel/data/, media/realizacje/, media/site/, media/poradniki/ i istniejącego panel/config.php (kod instalacyjny). Pliki tego ZIP-a nie wymagają wyczyszczenia tych katalogów.
+4. Folder warsztat pozostaje bez zmian.
+5. Na stronie /serwis sprawdź karty: użyte są osobne zdjęcia usług BEZ tekstu nadrukowanego w obrazie. Teksty są prawdziwym HTML.
+6. Na /kontakt i w stopce oraz części kontaktowej strony głównej pojawia się odnośnik do mapy udostępniony przez właściciela: https://maps.app.goo.gl/xSjbC2R5UNsBhAKN7
+7. Jeśli oglądasz poprzedni styl, odśwież Ctrl+F5 lub wyczyść cache CDN/hosting.
+8. Uwaga: to poprawka kodu przetestowana pod względem składni, odpowiedzi lokalnego PHP i obecności linków. Renderowanie w przeglądarce nie było możliwe w tym środowisku, więc przed publikacją warto obejrzeć także stronę na telefonie.

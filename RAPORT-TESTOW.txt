@@ -1,0 +1,27 @@
+BIMMERKINGZ — RAPORT KONTROLI 17.11.2026
+
+PRZETESTOWANE LOKALNIE:
+- 8 plików PHP: składnia poprawna (php -l).
+- Strona główna, serwis, siedem usług, realizacje, poradniki, kontakt, o nas, wersje EN: HTTP 200.
+- 34 adresy w sitemap.xml: każdy zwrócił HTTP 200 przy teście lokalnym.
+- Meta robots dla bimmerkingz.pl: index,follow; na domenach testowych: noindex,follow.
+- Nieistniejąca podstrona: HTTP 404; panel administracyjny: X-Robots-Tag noindex,nofollow.
+- CSS, JS i grafiki wymagane przez stronę główną: HTTP 200.
+- Panel: pierwsze uruchomienie, logowanie przez sesję, zapis danych kontaktowych i renderowanie telefonu/adresu na stronie: poprawne w izolowanym środowisku testowym.
+- Kod mobilnego menu: jest przycisk rozwijania, zamykanie przy kliknięciu poza menu i Escape; ujednolicono próg 820 px.
+- Strona posiada robots.txt, obsługę sitemap.xml i regułę przekierowania www w .htaccess.
+
+NIEPRZETESTOWANE / NIEOBJĘTE GWARANCJĄ:
+- Wygląd w prawdziwej przeglądarce: Chromium w tym środowisku blokuje nawigację (ERR_BLOCKED_BY_ADMINISTRATOR).
+- Upload wielu zdjęć oraz zapis wszystkich typów treści z panelu.
+- Konfiguracja, prawa zapisu, .htaccess i PHP na rzeczywistym hostingu OVH.
+- Przekierowanie HTTP 301 / SSL / rzeczywista dostępność robots.txt dla AdsBot-Google na serwerze.
+- Status kampanii, URL reklamy i decyzje moderacyjne Google Ads; liczba wyświetleń i pozycje SEO.
+
+PRZED WDROŻENIEM:
+1. Backup WWW i danych panelu. Nie ruszaj folderu warsztat.
+2. Zachowaj istniejące panel/data/owner.php, panel/data/site.json, panel/data/projects.php,
+   panel/data/articles.php (gdy już masz własne poradniki), panel/config.php i folder media/.
+3. Wgraj nowe pliki bezpośrednio do WWW.
+4. Przetestuj WWW i bez WWW, mapę witryny, panel, upload zdjęcia, telefon i WhatsApp.
+5. Dopiero po kontroli technicznej strony sprawdź końcowy URL i status reklam w Google Ads.

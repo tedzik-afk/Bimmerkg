@@ -1,0 +1,128 @@
+{
+  "home": {
+    "pl": {
+      "title": "Serwis BMW Żory i Śląsk – Remonty, Diagnostyka | BIMMERKINGZ",
+      "description": "Serwis BMW w Żorach. Diagnostyka ISTA, remonty silników, rozrządy, skrzynie biegów i elektronika. Folwarecka 44. Zadzwoń: 883 133 330."
+    },
+    "en": {
+      "title": "BMW Specialist Service in Żory, Poland | BIMMERKINGZ",
+      "description": "Independent BMW specialist workshop in Żory, Silesia. Engine rebuilds, ISTA diagnostics, timing chains and electronics. Call +48 883 133 330."
+    }
+  },
+  "serwis": {
+    "pl": {
+      "title": "Serwis BMW Żory – Diagnostyka i Naprawy | BIMMERKINGZ",
+      "description": "Niezależny serwis BMW w Żorach: diagnostyka ISTA, remonty silników, rozrządy, skrzynie biegów, zawieszenie i kodowanie. Tel. 883 133 330."
+    },
+    "en": {
+      "title": "BMW Workshop Services in Żory | BIMMERKINGZ",
+      "description": "BMW repairs and diagnostics in Żory, Poland. Engine rebuilds, timing systems, gearboxes, suspension, programming and M models."
+    }
+  },
+  "realizacje": {
+    "pl": {
+      "title": "Realizacje Napraw BMW – Projekty Warsztatu | BIMMERKINGZ",
+      "description": "Zobacz udokumentowane naprawy i remonty BMW wykonane przez BIMMERKINGZ w Żorach. Zdjęcia, zakres prac i opisy projektów z warsztatu."
+    },
+    "en": {
+      "title": "BMW Repair Projects & Workshop Gallery | BIMMERKINGZ",
+      "description": "Explore real BMW repairs, engine rebuilds and workshop projects by BIMMERKINGZ in Żory, Poland, as they are published."
+    }
+  },
+  "o-nas": {
+    "pl": {
+      "title": "BIMMERKINGZ – Niezależny Serwis BMW w Żorach",
+      "description": "Poznaj BIMMERKINGZ: serwis skoncentrowany na BMW od 2010 roku. Diagnostyka ISTA, naprawy i remonty silników. Żory, ul. Folwarecka 44."
+    },
+    "en": {
+      "title": "About BIMMERKINGZ – Independent BMW Specialists",
+      "description": "Meet BIMMERKINGZ, an independent BMW workshop in Żory, Poland. Diagnostics, maintenance and engine rebuilds. BMW focus since 2010."
+    }
+  },
+  "kontakt": {
+    "pl": {
+      "title": "Kontakt – Serwis BMW Żory, Folwarecka 44 | BIMMERKINGZ",
+      "description": "Telefon i WhatsApp: 883 133 330. BIMMERKINGZ, ul. Folwarecka 44, 44-240 Żory. Skontaktuj się z niezależnym serwisem BMW."
+    },
+    "en": {
+      "title": "Contact BMW Service in Żory | BIMMERKINGZ",
+      "description": "BIMMERKINGZ BMW workshop, Folwarecka 44, 44-240 Żory, Poland. Call or WhatsApp +48 883 133 330 for BMW repairs and diagnostics."
+    }
+  },
+  "serwis-remonty-silnikow": {
+    "pl": {
+      "title": "Remonty silników BMW Żory, Śląsk | BIMMERKINGZ",
+      "description": "Remont silników BMW w Żorach: diagnoza uszkodzeń, pomiary, odbudowa i naprawy jednostek serii N, B i M. Zapytaj o zakres prac: 883 133 330."
+    },
+    "en": {
+      "title": "BMW Engine Rebuilds in Poland | BIMMERKINGZ",
+      "description": "BMW engine diagnostics, rebuilds and repairs at BIMMERKINGZ in Żory, Poland. Technical work on N, B and performance engines."
+    }
+  },
+  "serwis-diagnostyka": {
+    "pl": {
+      "title": "Diagnostyka komputerowa BMW ISTA – Żory | BIMMERKINGZ",
+      "description": "Diagnostyka BMW ISTA w Żorach. Analiza błędów, parametrów pracy i objawów oraz ustalanie przyczyn usterek. Folwarecka 44, tel. 883 133 330."
+    },
+    "en": {
+      "title": "BMW ISTA Diagnostics in Żory | BIMMERKINGZ",
+      "description": "Specialist BMW diagnostics using ISTA: fault code analysis, live data checks and root-cause troubleshooting in Żory, Poland."
+    }
+  },
+  "serwis-elektronika-kodowanie": {
+    "pl": {
+      "title": "Kodowanie BMW i elektronika – Żory, Śląsk | BIMMERKINGZ",
+      "description": "Kodowanie, programowanie sterowników i diagnostyka elektroniki BMW. Prace dopasowane do modelu i wyposażenia. Serwis BMW Żory, tel. 883 133 330."
+    },
+    "en": {
+      "title": "BMW Coding & Electronics Repair | BIMMERKINGZ",
+      "description": "BMW coding, control-module programming and electronic fault diagnosis at BIMMERKINGZ workshop in Żory, Poland."
+    }
+  },
+  "serwis-skrzynie-biegow": {
+    "pl": {
+      "title": "Naprawa skrzyń biegów BMW – Żory | BIMMERKINGZ",
+      "description": "Diagnostyka skrzyń automatycznych BMW, naprawy i serwis układu napędowego. Objawy: szarpanie, opóźniona zmiana biegów, błędy. Żory, 883 133 330."
+    },
+    "en": {
+      "title": "BMW Gearbox & Drivetrain Service | BIMMERKINGZ",
+      "description": "BMW automatic transmission diagnosis, gearbox repair and drivetrain troubleshooting at BIMMERKINGZ in Żory, Poland."
+    }
+  },
+  "serwis-zawieszenie": {
+    "pl": {
+      "title": "Zawieszenie BMW – Diagnostyka i Naprawa Żory | BIMMERKINGZ",
+      "description": "Stuki, luzy i pogorszone prowadzenie BMW? Diagnostyka i naprawa zawieszenia w Żorach. Serwis samochodów BMW, Folwarecka 44."
+    },
+    "en": {
+      "title": "BMW Suspension Repairs in Żory | BIMMERKINGZ",
+      "description": "BMW suspension diagnostics and repairs: worn components, noises and handling issues. Independent BMW workshop in Żory, Poland."
+    }
+  },
+  "serwis-m-power": {
+    "pl": {
+      "title": "Serwis BMW M Power – Naprawy i Diagnostyka | BIMMERKINGZ",
+      "description": "Serwis BMW M i mocnych wersji silnikowych. Diagnostyka, naprawy mechaniczne i modyfikacje dobierane do stanu auta. BIMMERKINGZ Żory."
+    },
+    "en": {
+      "title": "BMW M Power Performance Service | BIMMERKINGZ",
+      "description": "BMW M models and performance-engine diagnostics, repairs and upgrades at BIMMERKINGZ in Żory, Poland."
+    }
+  },
+  "serwis-rozrzady": {
+    "pl": {
+      "title": "Wymiana rozrządu BMW N47, B47, N57 – Żory | BIMMERKINGZ",
+      "description": "Diagnostyka oraz wymiana rozrządu BMW N47, B47, N57 i innych jednostek. Zakres naprawy ustalamy po ocenie silnika. BIMMERKINGZ Żory, 883 133 330."
+    },
+    "en": {
+      "title": "BMW Timing Chain Service in Żory | BIMMERKINGZ",
+      "description": "BMW timing-chain diagnostics and replacement for engines including N47, N57 and B47. Independent specialist workshop in Żory, Poland."
+    }
+  },
+  "poradniki": {
+    "pl": {
+      "title": "Poradniki BMW – Silniki, Rozrządy, Diagnostyka | BIMMERKINGZ",
+      "description": "Praktyczne poradniki serwisu BMW w Żorach: objawy usterek, rozrządy, diagnostyka i remonty silników. Wiedza techniczna BIMMERKINGZ."
+    }
+  }
+}

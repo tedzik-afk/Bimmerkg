@@ -1,0 +1,13 @@
+User-agent: Googlebot
+Allow: /
+Disallow: /panel/
+
+User-agent: AdsBot-Google
+Allow: /
+Disallow: /panel/
+
+User-agent: *
+Allow: /
+Disallow: /panel/
+
+Sitemap: https://bimmerkingz.pl/sitemap.xml

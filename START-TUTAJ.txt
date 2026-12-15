@@ -1,0 +1,12 @@
+BIMMERKINGZ — SPÓJNA GRAFIKA NA WSZYSTKICH PODSTRONACH
+
+Strony: /, /serwis/, 7 podstron usług, /realizacje/, /o-nas/, /kontakt/ oraz odpowiedniki /en/.
+Panel CMS: /panel/.
+
+1. Wykonaj kopię zapasową starego www i panel/data / media.
+2. Wgraj pliki z tego ZIP bezpośrednio do www.
+3. NIE NADPISUJ własnych danych panel/data i media.
+4. Sprawdź SSL, przekierowanie www i uprawnienia zapisu.
+5. Odśwież stronę kombinacją Ctrl+F5.
+
+Uwaga: wykorzystane fotografie wizualizacji są materiałami koncepcyjnymi, nie dokumentacją rzeczywistych napraw. Własne realizacje dodawaj przez panel.

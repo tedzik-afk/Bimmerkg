@@ -1,0 +1,25 @@
+BIMMERKINGZ — KOŃCOWA KONTROLA SEO — 20 listopada 2026
+
+ZAKRES
+- Bazą jest BIMMERKINGZ-SEO-SLASK-DOPRACOWANE-2026.zip.
+- Zachowano oryginalne pliki graficzne, PHP/CMS, adresy, wersje językowe i funkcjonalność.
+- 20 indywidualnych stron miast oraz regionalny hub /obszar-obslugi. Pozostałe miejscowości ujęte na hubie; nie tworzono sztucznych stron tylko z nazwą miasta.
+- Nie stworzono fikcyjnych oddziałów i nie wstawiano niezweryfikowanych ocen ani dojazdów.
+
+KONTROLE TECHNICZNE
+- testy wszystkich adresów sitemap: status HTTP, canonical, robots, H1, meta title i description
+- testy błędnych adresów: rzeczywisty HTTP 404 i noindex
+- testy przekierowań końcowego ukośnika i /en
+- dane strukturalne JSON-LD oraz poprawność XML sitemap
+- sprawdzono poprawność składni PHP, linków wewnętrznych i istnienie plików assetów
+- sitemap: tylko istniejące wersje PL/EN, zgodne adresy alternatywne
+
+CO NIE JEST MOŻLIWE DO ZAGWARANTOWANIA SAMYM ZIP-EM
+- indeksacja, ruch i pierwsze pozycje w Google
+- stan Search Console i wizytówki Google
+- konfiguracja hostingu, certyfikat SSL, przekierowania domen, caching/CDN i rzeczywiste treści CMS na produkcji
+- opinia Google co do przydatności poszczególnych stron lokalnych (strony podobne tematycznie mogą być interpretowane jako doorway pages)
+- 100% miast jako osobne URL: niezalecane bez rzeczywistych unikalnych materiałów i potwierdzonego zapotrzebowania
+
+WDROŻENIE
+Wykonać kopię hostingu i bazy/danych panelu. Nie nadpisywać istniejących panel/data i media bez kontroli. Po wdrożeniu skontrolować Google Search Console i adresy kanoniczne publicznej domeny.

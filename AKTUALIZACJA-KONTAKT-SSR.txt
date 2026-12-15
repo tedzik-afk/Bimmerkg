@@ -1,0 +1,20 @@
+BIMMERKINGZ — aktualizacja Kontakt / weryfikacja SSR, 16.11.2026
+
+Zmiany:
+- Podstrona /kontakt: nowy nagłówek „BIMMERKINGZ. POROZMAWIAJMY O TWOIM BMW.”
+- Nowa, typograficzna sekcja kontaktowa bez dekoracyjnej grafiki z rozmazanym tekstem.
+- Numer telefonu, WhatsApp, Folwarecka 44, 44-240 Żory, link do Google Maps.
+- Wersja PL/EN i responsywne CSS.
+- Realizacje i Poradniki: HTML jest już generowany przez PHP po stronie serwera. Nie wymagają dopisywania JavaScript SSR. Gdy opublikujesz artykuł/realizację przez panel, jego zawartość pojawi się w HTML strony.
+- Zachowane dotychczasowe treści SEO, dane Schema.org i panel CMS.
+
+Bezpieczne wdrożenie OVH:
+1. Pobierz pełną kopię obecnego katalogu www, w tym panel/data i media.
+2. Rozpakuj archiwum lokalnie i wgraj jego pliki do istniejącego www.
+3. ZACHOWAJ obecne pliki /panel/data/site.json, projects.php, articles.php oraz foldery /media i własny /panel/config.php; nie nadpisuj ich ani nie usuwaj.
+4. NIE DOTYKAJ katalogu warsztat.
+5. Sprawdź /kontakt i /en/kontakt po odświeżeniu Ctrl+F5.
+6. Po opublikowaniu wpisów zweryfikuj je przez „Wyświetl źródło strony” – tekst powinien być widoczny w HTML.
+
+Testy: php -l index.php OK, HTTP 200 dla /kontakt, /en/kontakt, /realizacje, /poradniki na lokalnym serwerze PHP.
+Nie przeprowadzono testów na produkcyjnym OVH ani pełnego renderu wizualnego w przeglądarce.

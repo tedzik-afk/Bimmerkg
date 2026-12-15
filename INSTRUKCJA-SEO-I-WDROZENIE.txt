@@ -1,0 +1,20 @@
+BIMMERKINGZ — AKTUALIZACJA KONTAKTU I SEO PL/EN
+
+GOTOWE W PLIKACH:
+- Numer tel. +48 883 133 330 i WhatsApp, ul. Folwarecka 44, 44-240 Żory w nagłówku, kontakcie i stopce.
+- 24 komplety tytułów i opisów (12 podstron × 2 języki), widoczne w panelu administratora.
+- Canonical, hreflang PL/EN i x-default, Open Graph, robots, sitemap XML (24 URL).
+- Dane strukturalne AutoRepair, WebSite, WebPage, BreadcrumbList oraz Service dla usług.
+- Unikalne dodatkowe treści merytoryczne na każdej podstronie usług.
+- Przekierowanie www -> domena bez www przez .htaccess (wymaga poprawnego DNS i certyfikatu obu nazw).
+
+BEZPIECZNE WDROŻENIE:
+1. ZRÓB KOPIĘ www, a także danych panel/data oraz zdjęć w media/ ze starej instalacji.
+2. Nie dotykaj osobnego katalogu warsztat.
+3. Wgraj zawartość ZIP do katalogu www (najpierw na testowej subdomenie, jeśli to możliwe).
+4. ZACHOWAJ istniejące panel/data/owner.php, panel/data/site.json, panel/data/gallery.json i media/ z obecnej instalacji — nie nadpisuj ani nie usuwaj ich, jeśli już są.
+5. Sprawdź /kontakt, /serwis, /serwis/remonty-silnikow, /en/kontakt i /panel/. SEO powinno być wypełnione, numer telefonu klikany.
+6. Sprawdź obie domeny z www i bez www, TLS/SSL i przekierowania 301; błędy 502 lub problemy DNS/SSL wymagają naprawy po stronie hostingu.
+7. Po wdrożeniu prześlij https://bimmerkingz.pl/sitemap.xml w Google Search Console i skontroluj indeksowanie oraz dane strukturalne.
+
+UWAGA: sam kod nie gwarantuje pozycji ani indeksacji. Nie mam dostępu do panelu OVH ani Google Search Console, więc nie wdrożyłem niczego na serwerze.

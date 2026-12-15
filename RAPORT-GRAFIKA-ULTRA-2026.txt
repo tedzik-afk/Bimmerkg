@@ -1,0 +1,28 @@
+BIMMERKINGZ — GRAFIKA ULTRA PREMIUM 2026
+
+Zakres zmian:
+1. Nie zmieniono treści SEO, CMS, adresów URL ani danych panelu.
+2. Dodano nowy arkusz stylów: assets/bk-ultra-premium.css
+3. Zmieniono index.php wyłącznie w celu dołączenia nowego arkusza CSS.
+4. Nie zmieniono JavaScript, zdjęć, assets webp ani plików panelu.
+
+Najważniejsze efekty wizualne:
+- sticky header z efektem szkła, połyskiem i delikatnym złotym światłem
+- wzmocniony hero: głębsze cienie, dodatkowe światło, szklany panel pod tekstem
+- chromowane i złote gradienty w nagłówkach premium
+- nowe wykończenie przycisków CTA z połyskiem i animacją świetlną
+- mocniejsze karty usług, realizacji, artykułów i bloków informacyjnych
+- bardziej premium podstrony: subhero, kontakt, FAQ, boxy SEO
+- zachowana dotychczasowa struktura HTML i działanie SEO
+
+Zmodyfikowane istniejące pliki:
+- index.php
+
+Nowe pliki:
+- assets/bk-ultra-premium.css
+- RAPORT-GRAFIKA-ULTRA-2026.txt
+
+Kontrola techniczna:
+- sprawdzone HTTP 200: /, /o-nas, /realizacje, /poradniki, /kontakt, /serwis-bmw-slask, /serwis-bmw/katowice, /en/
+- nowy CSS ładuje się poprawnie
+- index.php: brak błędów składni PHP

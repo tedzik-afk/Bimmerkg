@@ -1,0 +1,1 @@
+Poprawka pierwszego ekranu: mniejszy i lżejszy nagłówek Outfit, przyciemnione i ograniczone zdjęcie, poprawione odstępy i przyciski. Zachowano istniejący panel, SEO, kontakt, Facebook i PL/EN. Wgraj assets/style.css do www/assets/style.css, aby zmienić wyłącznie wygląd. Zachowaj kopię pliku przed podmianą. Jeśli nie widać zmiany, odśwież stronę Ctrl+F5.

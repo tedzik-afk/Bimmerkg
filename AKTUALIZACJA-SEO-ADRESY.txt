@@ -1,0 +1,19 @@
+BIMMERKINGZ — aktualizacja porządkująca SEO i adresy URL
+
+Co potwierdzono publicznie 16 listopada 2026:
+- Strona główna, /serwis, /realizacje oraz /poradniki pokazują czytelną treść HTML.
+- Istnieją opublikowane wpisy w obu działach — SSR generowany przez PHP działa.
+- Artykuł o rozrządzie N47/B47 występuje również w dziale Realizacje. Może być duplikacją treści; zweryfikuj go ręcznie.
+
+Co poprawiono w tej paczce:
+1. Warianty adresów z końcowym / przekierowują 301 na kanoniczny adres bez / (oprócz strony głównej).
+2. Błędne adresy z dodatkowymi segmentami zwracają 404, nie duplikat istniejącej strony.
+3. Panel ostrzega o identycznych tytułach opublikowanych w Poradnikach i Realizacjach, ale nie usuwa niczego automatycznie.
+4. Pozostały PHP SSR, dynamiczna sitemap, PL/EN i dane kontaktowe.
+
+Wdrożenie: ZACHOWAJ ZASOBY z aktualnego hostingu. Nie usuwaj katalogu www. Najpierw pobierz pełny backup.
+Podmień tylko index.php oraz panel/index.php z tej paczki, o ile na serwerze działa wersja zgodna z BIMMERKINGZ-PORADNIKI-REALIZACJE-SEO-SSR.zip.
+Nie zastępuj panel/config.php, panel/data ani media. Te dane są indywidualne i mogą zawierać hasła, teksty oraz zdjęcia.
+Podczas testów sprawdź /realizacje/ (301 do /realizacje), /poradniki/, /serwis, /panel oraz /sitemap.xml.
+
+WAŻNE: Jeśli na OVH masz inną, zmienioną wersję index.php i panel/index.php, nie nadpisuj jej na ślepo. Najpierw porównaj pliki.

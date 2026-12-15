@@ -1,0 +1,22 @@
+BIMMERKINGZ — WERYFIKACJA SEO (20.11.2026)
+
+Zmienione: index.php.
+Dodane: panel/local-seo-editorial.php, SEO-PRZECZYTAJ-2026.txt, ten raport.
+Grafika/CSS/JS, zdjęcia, panel CMS, konfiguracja serwera i pozostałe pliki pozostają niezmienione wobec poprzedniego ZIP.
+
+TESTY LOKALNE:
+- Wszystkie pliki PHP: składnia poprawna (php -l).
+- 20 z 20 stron miast: HTTP 200.
+- 20 odrębnych opisów meta description.
+- Wszystkie strony miast zawierają indywidualny materiał techniczny i rzeczywisty adres warsztatu.
+- /, /serwis, /o-nas, /kontakt, /en/, /en/serwis, /obszar-obslugi: HTTP 200.
+- /en/serwis-bmw/katowice i /brak: HTTP 404.
+- sitemap.xml: poprawny XML, 55 niepowtarzających się adresów (20 PL miast; brak nieistniejących EN lokalnych).
+- Test widoku Chromium: nie zakończył się w środowisku lokalnym; NIE potwierdzono wizualnie wszystkich rozdzielczości.
+
+OGRANICZENIA:
+- Nie sprawdzono rzeczywistego hostingu, Google Search Console, skuteczności indeksacji ani lokalnych wyników wyszukiwania.
+- 20 miast ma dedykowane strony, pozostałe miejscowości wymienione są na stronie obszaru obsługi; to nie są dedykowane strony każdej miejscowości.
+- Strony lokalne nadal korzystają z jednego układu; rozbudowa tekstu nie gwarantuje, że Google uzna je wszystkie za wystarczająco odrębne i wartościowe.
+- Dla dalszego rozwoju SEO warto dodać rzeczywiste realizacje, analitykę zapytań i lokalny kontekst na podstawie udokumentowanych danych.
+- Bezpieczne wdrożenie: kopia strony; zachować istniejące katalogi panel/data i media.

@@ -1,0 +1,10 @@
+TEST KOŃCOWY — BIMMERKINGZ GLOSSY 17.11.2026
+- Nowy wygląd jest widoczny w prawdziwym renderingu Chromium (desktop 1600px i mobile 390px).
+- Zrzut z desktopu: BK-preview-desktop.png; mobile: BK-preview-mobile-top.png (dołączone osobno).
+- Na mobile stwierdzono brak poziomego przepełnienia przy 390px.
+- Główna strona ma nowe hero, cztery obrazkowe usługi i dwukolumnowy blok O nas.
+- Zachowane skrypty PHP CMS, realizacje, poradniki, usługi, kontakt, PL/EN.
+- Składnia PHP: OK.
+- HTTP 200: / /serwis /serwis/remonty-silnikow /realizacje /poradniki /o-nas /kontakt /en/ /en/serwis.
+- Nowe fotografie załączone i wszystkie zasoby lokalne.
+- Do sprawdzenia na rzeczywistym serwerze: dane CMS/media, formularze, przekierowania i funkcje panelu.

@@ -1,0 +1,8 @@
+BIMMERKINGZ — SEO ŚLĄSK, przegląd techniczny 20.11.2026
+
+Baza: BIMMERKINGZ-SEO-SLASK-20-MIAST-2026.zip.
+Dodano: panel/local-seo-editorial.php (20 odrębnych scenariuszy technicznych), uzupełniono index.php o treści edukacyjne i indywidualne meta description stron miast. Zachowano istniejące zdjęcia, layout, CMS, CSS oraz konfigurację hostingu.
+Wynik kontroli lokalnej znajduje się w RAPORT-SEO-FINAL.txt.
+
+WAŻNE: SEO nie gwarantuje pozycji ani indeksacji. Witryna ma jeden fizyczny warsztat w Żorach. Strony miast mogą wymagać dalszych materiałów z realnych realizacji, danych Search Console i weryfikacji zainteresowania. Nie twórz fikcyjnych wizytówek ani oddziałów.
+Przed wdrożeniem zrób backup i nie nadpisuj danych w panel/data i media na serwerze.

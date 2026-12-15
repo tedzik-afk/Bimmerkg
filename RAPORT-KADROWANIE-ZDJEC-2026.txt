@@ -1,0 +1,22 @@
+BIMMERKINGZ — POPRAWKA KADROWANIA BANERÓW (20.11.2026)
+
+PUNKT WYJŚCIA: BIMMERKINGZ-SEO-GRAFIKA-ULTRA-2026.zip.
+
+Zmiany:
+- assets/bk-ultra-premium.css: poprawione kadrowanie nagłówków kategorii i stron miast.
+- index.php: zwiększony numer wersji CSS, żeby uniknąć starego arkusza w pamięci przeglądarki.
+
+Konkretnie:
+- Zrezygnowano z `background-size:cover` w banerach kategorii, które odcinało części samochodów i innych fotografii.
+- Zdjęcia banerów ograniczono do prawej kolumny i ustawiono w trybie contain (widoczny pełny kadr źródłowy).
+- Przywrócono osobne fotografie właściwe dla usług (silniki, diagnostyka, elektronika, skrzynie, zawieszenie, M, rozrządy).
+- Na stronach O nas, Realizacje, Kontakt, Serwis BMW Śląsk zdjęcia samochodów skalują się bez obcinania boków.
+- Na stronie głównej zdjęcie dopasowuje się do tła z ograniczonym rozmiarem zamiast powiększania do całej szerokości.
+- Skorygowano nagłówki desktop/mobile, żeby nie nachodziły na samochody i nie łamały słów na pół.
+
+Ograniczenie: źródłowe zdjęcia usług mają 502x502 piksele. Nie stwierdzamy, że odzyskano nieistniejące szczegóły obrazu. Zastosowano wyświetlanie bliskie rozdzielczości natywnej, bez rozciągania fotografii na cały panoramiczny baner.
+
+Kontrola:
+- PHP index.php: poprawna składnia.
+- Render Chromium 1440px i 390px dla strony głównej, O nas, Serwis BMW Śląsk oraz Remonty silników.
+- Nie zmieniono SEO, sitemap.php, CMS, treści ani galerii użytkownika.

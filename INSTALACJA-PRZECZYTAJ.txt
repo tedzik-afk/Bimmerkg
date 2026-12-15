@@ -1,0 +1,24 @@
+BIMMERKINGZ — GLOSSY MOTORSPORT / GOTOWA PACZKA — 17.11.2026
+
+NOWY WYGLĄD
+- Całkowicie nowa kompozycja hero na podstawie zaakceptowanego projektu
+- chromowany i złoty nagłówek, refleksy światła i efekt lakierowanego metalu
+- cztery fotograficzne kafle oferty, wielka sekcja O NAS
+- nowa identyfikacja wizualna na wszystkich podstronach, mobile
+- osobny arkusz assets/bk-glossy.css, dodany w index.php po oryginalnych stylach
+- lokalne grafiki assets/hero-glossy.webp oraz assets/workshop-glossy.webp
+- nie dodawano nowych funkcji, których nie było w przesłanym kodzie
+
+INSTALACJA
+1. Zrób kompletną kopię obecnego hostingu, szczególnie folderów panel/data oraz media.
+2. Rozpakuj ZIP. Prześlij pliki do głównego folderu strony, zachowując strukturę.
+3. Nie nadpisuj danych produkcyjnych CMS (panel/data) ani plików media, jeżeli są inne niż w paczce; najlepiej wgraj NAJPIERW na kopię/testowy katalog.
+4. Wyczyść cache przeglądarki/CDN; arkusz bk-glossy.css jest podpięty z parametrem wersji.
+5. Zweryfikuj na działającym hostingu formularze, CMS, zdjęcia z media i przekierowania.
+
+WAŻNE
+Wizualizacja wygenerowana jest kierunkiem artystycznym, natomiast kod jest osobną, działającą stroną PHP.
+Zdjęcie HERO wycięte z zaakceptowanego projektu bez tekstu, zbudowanego w rzeczywistym HTML.
+Nie istnieje w tej paczce gotowy system panelu MOJE BMW ani osobna aktywna podstrona PARTS.
+Przed wdrożeniem sprawdzono składnię PHP, podstawowe ścieżki w lokalnym serwerze PHP oraz rendering w Chromium.
+Nie testowano hostingu produkcyjnego.

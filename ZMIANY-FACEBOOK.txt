@@ -1,0 +1,4 @@
+BIMMERKINGZ — Facebook
+Link: https://www.facebook.com/bimmerkingz44
+Dodano Facebook w nagłówku, stopce i na stronie głównej oraz pole edycji w panelu /panel/ (Dane kontaktowe).
+Podczas aktualizacji na OVH nie nadpisuj pliku panel/data/site.json ani zawartości media/. Najpierw wykonaj kopię www.

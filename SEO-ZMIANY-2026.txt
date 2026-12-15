@@ -1,0 +1,10 @@
+BIMMERKINGZ – SEO ŚLĄSK (20.11.2026)
+
+Dodano 20 dedykowanych stron miast (PL), indeks /obszar-obslugi, katalog pozostałych miast na stronie regionalnej, treści dot. rzeczywistej lokalizacji w Żorach, linki wewnętrzne i wpisy sitemap. SEO nie przedstawia firm jako posiadających oddziały poza Żorami.
+
+Nowe pliki: panel/local-seo.php, panel/local-seo-extra.json.
+Zmodyfikowane: index.php, sitemap.php, assets/site-premium.css (wyłącznie dopisane style nowo utworzonych sekcji).
+Żadne grafiki, CMS, hasła, istniejące podstrony ani ustawienia panelu nie zostały zmienione.
+Weryfikacja na produkcji i rzeczywiste indeksowanie wymagają wdrożenia.
+
+Ważne: nie usuwaj panel/data ani media na serwerze.

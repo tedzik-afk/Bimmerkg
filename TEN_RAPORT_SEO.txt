@@ -1,0 +1,31 @@
+BIMMERKINGZ — AUDYT SEO I ZMIANY (20.11.2026)
+PODSTAWA: BIMMERKINGZ-SEO-SLASK-75-MIAST-AUDYT-2026.zip
+
+ZMIENIONY PLIK ISTNIEJACY:
+- index.php
+
+DOKLADNIE CO ZMIENIONO W index.php:
+1) Wersje EN artykulow i realizacji bez kompletnego tlumaczenia odpowiadaja teraz kodem HTTP 404 (zamiast strony 200 / noindex). To zapobiega publikowaniu pustych/fallbackowych wersji jezykowych. Nie kasuje artykulow ani tlumaczen PL.
+2) Open Graph og:image na kazdej z siedmiu podstron uslug wskazuje teraz konkretna istniejaca grafike danej uslugi zamiast tego samego zdjecia ogolnego. Dla realizacji i poradnikow wybierana jest grafika rekordu, jesli istnieje poprawna nazwa pliku; inaczej pozostaje domyslna.
+3) Strony HTTP 404 nie generuja grafu JSON-LD udajacego istniejaca WebPage i nadal nie maja canonical oraz ustawiony noindex,follow.
+
+DODANE PLIKI RAPORTOWE:
+- SEO-TEST-WSZYSTKICH-55-ADRESOW.csv: kazdy adres z sitemap osobno z HTTP, title, description, canonical, H1, robots, JSON-LD i hreflang.
+- TEN_RAPORT_SEO.txt: niniejszy raport.
+
+POTWIERDZONE W TESTACH LOKALNYCH:
+- 55/55 URL w sitemap: HTTP 200, unikalne meta title i description, jeden H1, canonical zgodny z loc, robots index,follow, poprawny JSON-LD.
+- 7 tras nieistniejacych: HTTP 404, noindex,follow i brak canonical.
+- 55 URL podlinkowanych z witryny, bez wewnetrznych blednych linkow (osobny audyt HTML).
+- Wszystkie PHP: skladnia poprawna.
+- 20 indywidualnych stron miast, 55 dodatkowych miast w katalogu regionalnym; te ostatnie NIE maja osobnych landing pages.
+- Zaden plik CSS, JS, grafika, CMS ani dane panel/data nie ulegly zmianie; zadnego oryginalnego pliku nie usunieto.
+
+NIEPOTWIERDZONE (NIE MYLIC Z WYKONANIEM):
+- Indeksacja w Google, pozycje i ruch; wymagaja wdrozenia i Search Console.
+- CWV, wydajnosc rzeczywista na hostingu, Apache/SSL/redirect www, formularze i stan panelu z prawdziwymi danymi.
+- Rzeczywista jakosc i wartosc rankingowa podstron miast, bo Google ocenia je na podstawie wielu sygnalow.
+- Uzgodnione fakty o firmie (np. dane kontaktowe) wymagaja potwierdzenia na produkcji.
+- Nie wykonano testu wizualnego przegladarki w tej iteracji — wyglad pozostaje bajtowo niezmieniony.
+
+UWAGA: Jest to ukończona dodatkowa runda poprawek i testow lokalnych, a NIE gwarancja 100% wynikow SEO. Nie wgrywac bez kopii produkcyjnych katalogow panel/data oraz media.

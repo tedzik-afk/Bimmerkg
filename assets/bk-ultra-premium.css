@@ -1,0 +1,561 @@
+:root{
+  --bg-deep:#050607;
+  --bg-mid:#0b0d10;
+  --panel-glass:rgba(17,18,20,.78);
+  --panel-deep:#0e1013;
+  --gold-rich:#c79046;
+  --gold-soft:#f4d7a6;
+  --gold-line:rgba(225,173,96,.48);
+  --chrome-1:#ffffff;
+  --chrome-2:#d9dde3;
+  --chrome-3:#949ba6;
+  --shadow-heavy:0 28px 60px rgba(0,0,0,.46);
+}
+html{background:var(--bg-deep)}
+body{
+  background:
+    radial-gradient(circle at 12% 0%, rgba(206,149,70,.12), transparent 30%),
+    radial-gradient(circle at 88% 8%, rgba(199,144,70,.11), transparent 28%),
+    linear-gradient(180deg,#050607 0%,#08090b 12%,#070809 100%);
+}
+body::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:-2;
+  background:
+    linear-gradient(90deg, rgba(255,255,255,.015) 0, transparent 14%, transparent 86%, rgba(255,255,255,.015) 100%),
+    radial-gradient(ellipse at top, rgba(215,153,71,.06), transparent 55%);
+}
+.topbar{
+  position:sticky;
+  top:0;
+  background:linear-gradient(180deg,rgba(5,6,7,.97),rgba(10,11,13,.92));
+  backdrop-filter:blur(20px) saturate(1.15);
+  box-shadow:0 18px 40px rgba(0,0,0,.30), inset 0 1px 0 rgba(255,255,255,.05), inset 0 -1px 0 rgba(199,144,70,.16);
+}
+.topbar::before{
+  content:"";
+  position:absolute;
+  inset:auto 0 0;
+  height:1px;
+  background:linear-gradient(90deg,transparent 0%, rgba(227,177,95,.65) 18%, rgba(255,228,191,.7) 50%, rgba(227,177,95,.65) 82%, transparent 100%);
+}
+.wordmark{
+  padding:10px 14px 10px 0;
+}
+.bk-symbol{
+  box-shadow:0 10px 24px rgba(0,0,0,.36), inset 0 1px 0 rgba(255,245,223,.25), inset 0 0 24px rgba(218,173,101,.14);
+  border-color:rgba(231,192,129,.72);
+}
+.brand-line{
+  text-shadow:0 1px 0 rgba(255,255,255,.04), 0 10px 26px rgba(0,0,0,.55);
+}
+.brand-line span,
+.topnav a:hover,
+.topnav a[aria-current="page"]{
+  color:var(--gold-soft);
+}
+.topnav a{
+  position:relative;
+  padding:12px 0;
+}
+.topnav a::after{
+  content:"";
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:5px;
+  height:1px;
+  transform:scaleX(0);
+  transform-origin:center;
+  background:linear-gradient(90deg, transparent, rgba(235,197,132,.95), transparent);
+  transition:transform .28s ease;
+}
+.topnav a:hover::after,
+.topnav a[aria-current="page"]::after{transform:scaleX(1)}
+.topbar-call,
+.lang-switch{
+  background:linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,.015));
+  border:1px solid rgba(224,177,94,.18);
+  border-radius:14px;
+  padding:8px 14px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+}
+.hero{
+  min-height:720px;
+  background:
+    radial-gradient(circle at 74% 26%, rgba(227,166,80,.18), transparent 24%),
+    linear-gradient(180deg,#08090b 0%, #070809 100%);
+}
+.hero::before,
+.hero::after{
+  content:"";
+  position:absolute;
+  pointer-events:none;
+}
+.hero::before{
+  inset:0;
+  background:
+    linear-gradient(120deg, rgba(255,255,255,.05) 0 1px, transparent 1px 100%),
+    linear-gradient(180deg, transparent, rgba(210,153,74,.04));
+  background-size:100% 100%,100% 100%;
+  mix-blend-mode:screen;
+  opacity:.7;
+}
+.hero::after{
+  width:480px;
+  height:480px;
+  border-radius:50%;
+  right:-120px;
+  top:20px;
+  background:radial-gradient(circle, rgba(239,197,128,.16) 0%, rgba(239,197,128,.05) 42%, transparent 72%);
+  filter:blur(10px);
+}
+.hero-photo{
+  filter:saturate(.85) contrast(1.16) brightness(.78);
+  transform:scale(1.01);
+}
+.hero-shade{
+  background:
+    linear-gradient(90deg, rgba(4,6,7,.97) 0%, rgba(4,6,7,.91) 24%, rgba(4,6,7,.68) 48%, rgba(4,6,7,.18) 72%, rgba(4,6,7,.08) 100%),
+    linear-gradient(180deg, rgba(9,10,13,.12) 0%, rgba(5,6,7,.55) 100%);
+}
+.hero-light{
+  background:
+    radial-gradient(ellipse at 78% 22%, rgba(255,203,120,.14), transparent 44%),
+    radial-gradient(ellipse at 72% 84%, rgba(205,145,58,.12), transparent 32%);
+}
+.hero-copyblock{
+  position:relative;
+  padding:26px 30px 26px 0;
+}
+.hero-copyblock::before{
+  content:"";
+  position:absolute;
+  inset:-18px 40px -18px -18px;
+  border-radius:22px;
+  background:linear-gradient(135deg, rgba(255,255,255,.05), rgba(255,255,255,.008));
+  border:1px solid rgba(226,181,101,.15);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07), var(--shadow-heavy);
+  backdrop-filter:blur(4px);
+  z-index:-1;
+}
+.hero .overline,
+.gold-rule{position:relative;z-index:1}
+.chrome-type,
+.section h2:not(.plain),
+.subhero h1,
+.bk-contact-intro h1,
+.bk-about-copy h2,
+.detail-layout h2,
+.bk-service-faq h2,
+.empty-gallery h2,
+.bk-contact-location h2,
+.section-heading h2{
+  background:linear-gradient(180deg, var(--chrome-1) 0%, #f3f5f8 18%, var(--chrome-2) 38%, var(--chrome-3) 58%, #f6f8fa 75%, #b6bcc6 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent!important;
+  text-shadow:none;
+  filter:drop-shadow(0 4px 16px rgba(0,0,0,.38));
+}
+.gold-type,
+.section h2 em,
+.subhero h1 em,
+.bk-contact-number,
+.bk-about-copy .overline,
+.overline{
+  background:linear-gradient(180deg, #ffefc9 0%, #f2d39e 22%, #d39d58 48%, #f6dda8 72%, #b97830 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent!important;
+  text-shadow:none;
+}
+.hero h1,
+.bk-statement{letter-spacing:-.072em}
+.hero-authority{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px 18px;
+  color:#f3d5a2;
+  text-shadow:0 6px 18px rgba(0,0,0,.3);
+}
+.hero-authority i,
+.bk-hero-meta i{height:12px;width:1px;background:linear-gradient(180deg, transparent, rgba(235,198,131,.9), transparent)}
+.bk-hero-meta{
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-top:26px;
+}
+.bk-hero-meta>span{
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+  min-height:44px;
+  padding:0 16px;
+  border-radius:999px;
+  background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.015));
+  border:1px solid rgba(225,177,95,.28);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+  color:#e8e0d2;
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:.09em;
+  text-transform:uppercase;
+}
+.button{
+  position:relative;
+  overflow:hidden;
+  border-radius:16px;
+  border-color:rgba(227,178,102,.52);
+  box-shadow:0 14px 30px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.08);
+}
+.button::before{
+  content:"";
+  position:absolute;
+  top:0;
+  left:-130%;
+  width:55%;
+  height:100%;
+  transform:skewX(-22deg);
+  background:linear-gradient(90deg, transparent, rgba(255,255,255,.42), transparent);
+  transition:left .55s ease;
+}
+.button:hover::before{left:135%}
+.button.primary{
+  background:linear-gradient(180deg, #ffefc6 0%, #e7be7c 14%, #c78f47 55%, #f3d8a6 100%);
+  color:#16110b;
+  border-color:rgba(245,211,161,.72);
+  box-shadow:0 0 0 1px rgba(255,224,188,.06), 0 18px 34px rgba(199,144,70,.24), inset 0 1px 0 rgba(255,255,255,.55);
+}
+.button.outlined,
+.button.outline-gold{
+  background:linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.02));
+  backdrop-filter:blur(8px);
+}
+.visual-services{
+  position:relative;
+  border-top-color:rgba(226,179,98,.38);
+  border-bottom-color:rgba(226,179,98,.22);
+  background:linear-gradient(180deg, #0e0f12 0%, #0a0b0d 100%);
+}
+.visual-services::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:linear-gradient(90deg, transparent 0%, rgba(205,145,58,.08) 40%, rgba(205,145,58,.12) 50%, rgba(205,145,58,.08) 60%, transparent 100%);
+}
+.visual-services-grid>a.bk-tile,
+.bk-tile{
+  position:relative;
+  overflow:hidden;
+  border:1px solid rgba(229,179,99,.18)!important;
+  background:linear-gradient(160deg, rgba(255,255,255,.05), rgba(255,255,255,.008));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05), 0 18px 28px rgba(0,0,0,.24);
+}
+.visual-services-grid>a.bk-tile::before,
+.bk-tile::before,
+.service-card::before,
+.project-tile::before,
+.bk-article-card::before,
+.why-grid article::before,
+.facebook-panel::before,
+.bk-contact-main::before,
+.bk-contact-location::before,
+.empty-gallery::before,
+.service-seo-content>div::before{
+  content:"";
+  position:absolute;
+  inset:1px;
+  border-radius:inherit;
+  pointer-events:none;
+  background:linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,0));
+  mask:linear-gradient(#000,#000) content-box, linear-gradient(#000,#000);
+  -webkit-mask:linear-gradient(#000,#000) content-box, linear-gradient(#000,#000);
+  padding:1px;
+  opacity:.6;
+}
+.visual-services-grid>a.bk-tile:hover,
+.bk-tile:hover{transform:translateY(-4px);box-shadow:0 18px 36px rgba(0,0,0,.34),0 0 22px rgba(199,144,70,.16)}
+.visual-trust{background:linear-gradient(180deg,#0f100f,#0a0b0c)}
+.visual-trust-grid>div{
+  padding:16px 18px;
+  border:1px solid rgba(228,177,95,.12);
+  border-radius:16px;
+  background:linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,.01));
+}
+.services-home,
+.projects-section,
+.facebook-section,
+.bk-service-faq,
+.subpage>.section,
+.bk-contact-page{position:relative}
+.services-home::before,
+.projects-section::before,
+.facebook-section::before,
+.subpage>.section::before,
+.bk-service-faq::before,
+.bk-contact-page::before{
+  content:"";
+  position:absolute;
+  left:0;right:0;top:0;
+  height:1px;
+  background:linear-gradient(90deg, transparent, rgba(228,177,95,.42), transparent);
+  opacity:.45;
+}
+.service-card,
+.project-tile,
+.bk-article-card,
+.why-grid article,
+.facebook-panel,
+.bk-contact-main,
+.bk-contact-location,
+.empty-gallery,
+.service-seo-content>div,
+.bk-faq-list details{
+  position:relative;
+  overflow:hidden;
+}
+.service-card,
+.project-tile,
+.bk-article-card,
+.why-grid article,
+.facebook-panel,
+.bk-contact-main,
+.bk-contact-location,
+.empty-gallery,
+.service-seo-content>div{
+  border-color:rgba(229,180,101,.28)!important;
+  background:linear-gradient(145deg, rgba(24,21,18,.96), rgba(10,11,13,.98) 60%, rgba(20,14,10,.98))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05), 0 22px 44px rgba(0,0,0,.34);
+}
+.service-card img,
+.project-tile img,
+.bk-article-card img,
+.detail-layout>img,
+.empty-gallery img{transition:transform .5s ease, filter .45s ease}
+.service-card:hover img,
+.project-tile:hover img,
+.bk-article-card:hover img{transform:scale(1.035);filter:brightness(.95) contrast(1.08)}
+.service-card-content,
+.project-tile>span,
+.bk-article-card>div{position:relative;z-index:1}
+.project-tile>span,
+.bk-article-card>div,
+.service-card-content{
+  background:linear-gradient(180deg, rgba(11,12,14,.08), rgba(11,12,14,.68) 18%, rgba(11,12,14,.98));
+}
+.project-tile>span,
+.bk-article-card span,
+.extra-link a{color:#f2d8ab}
+.project-tile>span,
+.service-card strong,
+.bk-article-card h2,
+.why-grid article strong,
+.bk-contact-location h2,
+.service-seo-content h2,
+.bk-service-faq h2{
+  filter:drop-shadow(0 4px 16px rgba(0,0,0,.35));
+}
+.bk-about-preview,
+.subpage .subhero,
+.contact-banner{
+  position:relative;
+  overflow:hidden;
+  box-shadow:var(--shadow-heavy), inset 0 1px 0 rgba(255,255,255,.05);
+}
+.bk-about-preview::after,
+.subpage .subhero::after,
+.contact-banner::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:linear-gradient(180deg, rgba(255,255,255,.03), transparent 22%, transparent 76%, rgba(227,177,95,.10));
+}
+.bk-about-copy{
+  background:linear-gradient(180deg, rgba(7,8,9,.84), rgba(7,8,9,.96));
+}
+.section-copy,
+.detail-layout p,
+.bk-about-copy p,
+.service-seo-content p,
+.bk-contact-caption,
+.bk-contact-location p,
+.empty-gallery p,
+.bk-article-card p,
+.why-grid p,
+.facebook-panel p,
+.footer p,
+.footer nav a,
+.footer address a{color:#c7c4bc}
+.subpage .subhero{
+  border:1px solid rgba(226,178,96,.40)!important;
+  border-radius:22px;
+}
+.subpage .subhero::before{filter:saturate(.85) contrast(1.12) brightness(.68)}
+body.page-o-nas .subhero::before{content:"";position:absolute;background:url('/assets/workshop-glossy.webp') center/cover no-repeat}
+body.page-realizacje .subhero::before{content:"";position:absolute;background:url('/assets/gallery-concept-cars.webp') center/cover no-repeat}
+body.page-poradniki .subhero::before{content:"";position:absolute;background:url('/assets/editorial-detail.webp') center/cover no-repeat}
+body.page-kontakt .subhero::before,
+body.page-serwis-bmw-slask .subhero::before{content:"";position:absolute;background:url('/assets/contact-car.webp') center/cover no-repeat}
+body.page-serwis-bmw.detail-view .subhero::before{content:"";position:absolute;background:url('/assets/hero-glossy.webp') center/cover no-repeat}
+body.page-home .section:nth-of-type(even),
+body.page-o-nas .section:nth-of-type(even),
+body.page-poradniki .section:nth-of-type(even),
+body.page-realizacje .section:nth-of-type(even),
+body.page-serwis-bmw-slask .section:nth-of-type(even){
+  background:linear-gradient(180deg, rgba(255,255,255,.01), rgba(255,255,255,0));
+}
+.bk-faq-list details{
+  border-color:rgba(226,178,96,.22);
+  background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.012));
+  border-radius:14px;
+  padding:18px 22px;
+  margin-bottom:12px;
+}
+.bk-faq-list summary{font-weight:700;color:#efe8dc}
+.bk-faq-list summary::after{right:0}
+.bk-contact-layout{gap:26px}
+.bk-contact-main,.bk-contact-location{border-radius:20px}
+.footer{
+  background:
+    radial-gradient(circle at top center, rgba(215,153,71,.07), transparent 28%),
+    linear-gradient(180deg,#101113 0%, #060708 100%);
+}
+.footer-inner{gap:42px}
+.legal{border-top:1px solid rgba(226,178,96,.18)}
+@media (max-width:1100px){
+  .hero-copyblock::before{inset:-12px 14px -12px -12px}
+}
+@media (max-width:800px){
+  .topbar{backdrop-filter:blur(14px)}
+  .hero{min-height:690px}
+  .hero-copyblock::before{inset:-10px -8px -10px -8px}
+  .hero-authority{gap:8px 12px}
+  .visual-trust-grid>div{padding:12px 14px}
+  .subpage .subhero{border-radius:18px}
+}
+@media (max-width:560px){
+  .topbar-call{display:none}
+  .hero-copyblock{padding-right:0}
+  .hero-copyblock::before{inset:-8px}
+  .button{border-radius:14px}
+  .visual-trust-grid>div{border-radius:12px}
+  .service-card,
+  .project-tile,
+  .bk-article-card,
+  .why-grid article,
+  .facebook-panel,
+  .bk-contact-main,
+  .bk-contact-location,
+  .empty-gallery,
+  .service-seo-content>div{border-radius:14px!important}
+}
+
+/* 2026-11-20 — banner framing correction: never cut off vehicles or force square images into panoramic cover crops. */
+.bk-hero .hero-photo {
+  background-image:url('/assets/hero-glossy.webp');
+  background-color:#070809;
+  background-size: min(78vw, 1200px) auto;
+  background-position:right center;
+  filter:brightness(.98) contrast(1.05) saturate(.98);
+  transform:none;
+}
+.bk-hero .hero-shade{
+  background:linear-gradient(90deg,rgba(5,6,8,.98) 0%,rgba(5,6,8,.95) 21%,rgba(5,6,8,.72) 40%,rgba(5,6,8,.08) 65%,transparent 90%),linear-gradient(0deg,rgba(5,6,8,.84),transparent 26%);
+}
+.bk-hero .hero-light{background:radial-gradient(ellipse at 86% 16%,rgba(220,162,80,.13),transparent 40%)}
+/* Banner photograph only uses the right half, with contain rather than cover. */
+.subpage .subhero{isolation:isolate;background:linear-gradient(100deg,#080a0d,#12100d)!important}
+.subpage .subhero::before,
+body.page-o-nas .subhero::before,
+body.page-realizacje .subhero::before,
+body.page-poradniki .subhero::before,
+body.page-kontakt .subhero::before,
+body.page-serwis-bmw-slask .subhero::before,
+body.page-serwis-bmw.detail-view .subhero::before{
+  content:"";
+  position:absolute;
+  z-index:-2;
+  inset:12px 12px 12px 47%;
+  background-size:contain!important;
+  background-repeat:no-repeat!important;
+  background-position:center center!important;
+  filter:none!important;
+  opacity:1!important;
+  border-radius:12px;
+}
+.subpage .subhero::after,
+body.page-o-nas .subhero::after,
+body.page-realizacje .subhero::after,
+body.page-poradniki .subhero::after,
+body.page-kontakt .subhero::after,
+body.page-serwis-bmw-slask .subhero::after,
+body.page-serwis-bmw.detail-view .subhero::after{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:0;
+  background:linear-gradient(90deg,#080a0d 0%,#080a0df7 27%,#080a0dd4 45%,#080a0d11 63%,transparent 86%),linear-gradient(180deg,transparent 76%,#080a0d55 100%)!important;
+  pointer-events:none;
+}
+body.page-o-nas .subhero::before{background-image:url('/assets/hero-reference-clean.webp')!important}
+body.page-realizacje .subhero::before{background-image:url('/assets/hero-cars.webp')!important}
+body.page-poradniki .subhero::before{background-image:url('/assets/editorial-detail.webp')!important}
+body.page-kontakt .subhero::before{background-image:url('/assets/contact-car.webp')!important}
+body.page-serwis-bmw-slask .subhero::before{background-image:url('/assets/hero-glossy.webp')!important}
+/* Restore per-service visuals; previous rule applied the same car picture to every category. */
+body.service-remonty-silnikow .subhero::before{background-image:url('/assets/service-1.webp')!important}
+body.service-diagnostyka .subhero::before{background-image:url('/assets/service-2.webp')!important}
+body.service-elektronika-kodowanie .subhero::before{background-image:url('/assets/service-3.webp')!important}
+body.service-skrzynie-biegow .subhero::before{background-image:url('/assets/service-4.webp')!important}
+body.service-zawieszenie .subhero::before{background-image:url('/assets/service-5.webp')!important}
+body.service-m-power .subhero::before{background-image:url('/assets/service-6.webp')!important}
+body.service-rozrzady .subhero::before{background-image:url('/assets/editorial-detail.webp')!important}
+/* Local location pages show the entire vehicle, not a crop of the bumper. */
+body.page-serwis-bmw.detail-view:not(.service-remonty-silnikow):not(.service-diagnostyka):not(.service-elektronika-kodowanie):not(.service-skrzynie-biegow):not(.service-zawieszenie):not(.service-m-power):not(.service-rozrzady) .subhero::before{
+  background-image:url('/assets/hero-glossy.webp')!important;
+}
+@media(max-width:900px){
+  .bk-hero .hero-photo{background-size:105vw auto;background-position:64% 3%}
+  .bk-hero .hero-shade{background:linear-gradient(0deg,#060708 3%,#060708f5 23%,#060708d6 42%,#06070833 77%,transparent 100%)}
+  .subpage .subhero::before,
+  body.page-o-nas .subhero::before,
+  body.page-realizacje .subhero::before,
+  body.page-poradniki .subhero::before,
+  body.page-kontakt .subhero::before,
+  body.page-serwis-bmw-slask .subhero::before,
+  body.page-serwis-bmw.detail-view .subhero::before{
+    inset:8px 8px 34% 8px;
+    background-size:contain!important;
+    background-position:center top!important;
+    opacity:.78!important;
+  }
+  .subpage .subhero::after,
+  body.page-serwis-bmw.detail-view .subhero::after{
+    background:linear-gradient(0deg,#07090b 0%,#07090bef 39%,#07090b3b 76%,transparent 100%)!important;
+  }
+  .subpage .subhero{min-height:470px;justify-content:flex-end;padding-top:220px}
+}
+@media(max-width:560px){
+  .bk-hero .hero-photo{background-size:115vw auto;background-position:center 0}
+  .subpage .subhero{min-height:445px;padding-top:205px}
+  .subpage .subhero::before,
+  body.page-serwis-bmw.detail-view .subhero::before{inset:12px 8px 37% 8px}
+}
+/* Keep headlines in their text column without overlapping the full vehicle. */
+@media(min-width:901px){
+  .subpage .subhero h1{font-size:clamp(36px,3.55vw,56px);max-width:51%;line-height:1.07;overflow-wrap:normal;word-break:normal;hyphens:none}
+  .subpage .subhero p{max-width:50%}
+}
+@media(max-width:900px){
+  .subpage .subhero h1{max-width:100%;font-size:clamp(27px,5.6vw,46px);line-height:1.1;overflow-wrap:normal;word-break:normal;hyphens:none}
+}
+@media(max-width:560px){
+  .subpage .subhero h1{font-size:clamp(26px,7.2vw,34px);letter-spacing:-.065em;line-height:1.13}
+}

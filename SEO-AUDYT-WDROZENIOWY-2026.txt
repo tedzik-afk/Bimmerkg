@@ -1,0 +1,28 @@
+BIMMERKINGZ / AUDYT TECHNICZNY SEO — 20.11.2026
+
+PODSTAWA
+- Paczka bazowa: BIMMERKINGZ-SEO-SLASK-KONTROLA-KONCOWA-2026.zip.
+- Nie zmieniono CSS, JS, zdjęć, struktury podstron usług, panelu CMS ani panel/data.
+- Zmiana w index.php: tekst regionalnego katalogu, brak canonical dla 404.
+- Zmiana w panel/local-seo-extra.json: kompletna lista 55 innych miast, dopełniająca 20 stron lokalnych do 75 miast woj. śląskiego (stan listopad 2026, wg opracowania GUS na geotaktyka.pl).
+
+WIDOCZNOŚĆ REGIONALNA
+- 20 osobnych podstron miast, każda z własnym zagadnieniem technicznym.
+- 55 dodatkowych miast wymienionych w katalogu /obszar-obslugi (bez masowego tworzenia kilkudziesięciu powtarzalnych stron).
+- Miejscem świadczenia usługi zawsze Żory, Folwarecka 44. Nie ma fikcyjnych filii.
+- Regionalny katalog nie oznacza, że strona będzie automatycznie rankować w każdym mieście.
+
+TESTY WYKONYWANE LOKALNIE
+- 55 adresów z sitemap, odpowiedzi 200, unikalne meta title i description, canonical, H1, JSON-LD, linki i assety
+- błędne adresy 404/noindex oraz brak canonical na 404
+- alternatywy językowe PL/EN tylko dla istniejących wersji, poprawność sitemap XML
+- PHP -l dla każdego pliku, integralność ZIP oraz lista zmienionych plików
+- kontrola responsywności poprzez render Chromium (jeśli środowisko umożliwia)
+
+NIEPOTWIERDZONE / WYMAGA PRODUKCJI
+- prawdziwe odpowiedzi serwera i cache po wdrożeniu, certyfikat SSL, www/non-www, poprawne dane panelu i media
+- Google Search Console, dane o indeksowaniu, Core Web Vitals z prawdziwego ruchu, CTR i pozycje
+- kompletność branżowych fraz i popyt dla poszczególnych miast
+- praca redakcyjna: prawdziwe lokalne realizacje, fotografie i dane warsztatu z doświadczenia firmy
+
+Nie jest prawdą, że da się technicznie zagwarantować 100% wyników SEO w Google na podstawie ZIP. Potwierdzone testy są opisane osobno w RAPORT-TESTY-2026.txt.

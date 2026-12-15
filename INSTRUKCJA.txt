@@ -1,0 +1,16 @@
+BIMMERKINGZ — konfiguracja www -> bez www i robots.txt
+
+Pliki do katalogu WWW hostingu OVH:
+- .htaccess (oryginalny z ostatniego ZIP-a, zawiera przekierowanie 301)
+- robots.txt (nowy)
+
+KROKI:
+1. Zrób kopię istniejącego .htaccess przed podmianą.
+2. Sprawdź, czy .htaccess na hostingu jest zgodny z dołączonym; jeśli nie, nie nadpisuj w ciemno istniejących reguł.
+3. Wgraj robots.txt do katalogu www.
+4. Sprawdź w OVH strefę DNS: rekord www (CNAME do bimmerkingz.pl lub A do IP hostingu) oraz rekord główny domeny; uwzględnij też AAAA, jeśli jest.
+5. W OVH Hosting -> Certyfikaty SSL: oba adresy powinny być objęte aktywnym SSL. Nie regeneruj certyfikatu, jeśli już są aktywne.
+6. Testy: https://www.bimmerkingz.pl/ powinien zwracać 301 z nagłówkiem Location: https://bimmerkingz.pl/ ; https://bimmerkingz.pl/robots.txt powinien zwracać 200.
+7. Gdy www działa: w Google Ads finalny URL reklam ustaw na https://bimmerkingz.pl/ (lub właściwą podstronę bez www). Sprawdź status reklam.
+
+NIE zmieniaj katalogu warsztat. Nie usuwaj danych z panel/data ani mediów.

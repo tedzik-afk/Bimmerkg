@@ -1,0 +1,9 @@
+BIMMERKINGZ / poprawka 17 listopada 2026
+
+- Outfit / Plus Jakarta Sans, wspólne style home i kategorii
+- jednolite lewe marginesy oraz nieprzekraczalny obszar tekstu na zdjęciach
+- SPECJALISTYCZNY SERWIS BMW w miejscach dawnego hasła
+- karty, przyciski, ciepłe złoto i podświetlenie, mobilne reguły
+- istniejące SSR, CMS, PL/EN i SEO zachowane
+- zapisanych danych panelu (panel/data, media) nie nadpisywać na OVH
+- test wizualny wymagany po wdrożeniu, certyfikatu SSL ani Google Ads ZIP nie aktualizuje

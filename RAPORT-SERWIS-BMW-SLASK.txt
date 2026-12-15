@@ -1,0 +1,11 @@
+BIMMERKINGZ — dedykowana strona SEO pod frazę „Serwis BMW Śląsk”
+
+Zmodyfikowane pliki:
+- index.php: nowy kanoniczny URL /serwis-bmw-slask, title i description, rozbudowana sekcja usług, techniczne wskazówki, FAQ, kontakt, linki z usług i dotychczasowego menu/stopki; przekierowanie 301 /obszar-obslugi.
+- sitemap.php: usunięty stary URL i dodany nowy /serwis-bmw-slask.
+- .htaccess: przekierowanie starej ścieżki 301 dla Apache.
+
+Zachowano oryginalne pliki CSS, JavaScript, grafiki i panel CMS.
+Istniejące strony 20 miast pozostają; wszystkie linki ich powrotu prowadzą do nowego URL.
+
+Ograniczenia: testy lokalne nie potwierdzają pozycji w Google, indeksacji ani stanu hostingu. Publikacja i kontrola Search Console są oddzielnymi etapami.

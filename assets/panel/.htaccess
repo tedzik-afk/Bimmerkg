@@ -1,0 +1,4 @@
+Options -Indexes
+<FilesMatch "^(text-defaults\.json|cms-lib\.php|gallery-data\.php|config\.php)$">
+Require all denied
+</FilesMatch>

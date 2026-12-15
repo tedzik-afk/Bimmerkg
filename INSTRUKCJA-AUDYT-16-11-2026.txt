@@ -1,0 +1,25 @@
+BIMMERKINGZ — AUDYT CAŁEJ STRONY / 16.11.2026
+
+WDROŻENIE OSTROŻNE
+1. Zrób PEŁNĄ kopię /www i baz/danych (jeśli są).
+2. Nadpisz pliki z tej paczki w /www. Nie kasuj katalogów /panel/data i /media, ani starego pliku /panel/config.php!
+3. Jeżeli na serwerze /panel/data/site.json ma zapisane stare SEO lub obrazy, ustawienia panelu mogą NADPISAĆ nowe domyślne wartości. Sprawdź podgląd i panel /panel/. Nie kasuj site.json bez kopii!
+4. Wymuś odświeżenie Ctrl+F5 lub w trybie prywatnym. Zdjęcia usług mają parametr wersji w URL.
+5. Upewnij się, że serwer ma PHP 8.0+ i włączony mod_rewrite.
+6. Przetestuj PL i EN: /, /serwis, /serwis/remonty-silnikow, /realizacje, /poradniki, /kontakt, /en/.
+7. Sprawdź /sitemap.xml oraz /robots.txt. Dodaj sitemap w Google Search Console.
+8. Problemu 502 przy www nie można zagwarantować naprawić samym kodem. W OVH sprawdź certyfikat SSL obejmujący www, DNS A/AAAA oraz działanie przekierowania.
+9. Folderu /warsztat NIE ruszaj.
+
+ZMIANY
+- Zdjęcia sześciu usług to osobne pliki WebP bez tekstu; koniec powiększonych fragmentów screenshotu.
+- Poprawiona czytelność, kadrowanie, odstępy oraz wygląd kart na telefonie i desktopie.
+- Kompletny zestaw domyślnych title i description PL/EN, 7 usług, FAQ i Service Schema.
+- Dodatkowa sekcja Poradniki w edycji SEO.
+- Wpisy EN bez pełnych tłumaczeń nie pojawiają się na listach EN; nie podlegają indeksowaniu.
+- SSR PHP, canonical/hreflang, AutoRepair, sitemap oraz robots.
+- Zachowane odnośniki Facebook, WhatsApp, pełne dane kontaktowe i panel CMS.
+- Nie usuwaliśmy żadnych publikacji; zduplikowane wpisy Poradniki/Realizacje wymagają ręcznego uporządkowania przez administratora.
+
+OGRANICZENIA
+Nie jest możliwe zagwarantowanie pozycji w Google. DNS/SSL, wizytówka Google, Google Search Console i realne treści trzeba kontrolować osobno.

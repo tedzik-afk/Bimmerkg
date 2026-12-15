@@ -1,0 +1,16 @@
+BIMMERKINGZ — KONKRETNE ZMIANY SEO
+
+Źródło: BIMMERKINGZ-SERWIS-BMW-SLASK-SEO-WZMOCNIONE-2026.zip
+
+Zmiana pliku index.php:
+1. Główny schemat AutoRepair nie ma już pięciu wpisanych na sztywno lokalizacji areaServed.
+2. Lista jest wyprowadzana w czasie renderowania z panel/local-seo.php ($bkLocalCities) i nazwy Żory.
+3. Usunięcie duplikatów przez array_unique — obecnie 21 miast (Żory + 20 z pliku lokalnego).
+4. Każde miasto jest obiektem schema.org City, a województwo śląskie odrębnym AdministrativeArea.
+5. Przyszłe zmiany tablicy miast aktualizują areaServed automatycznie.
+
+Zachowane z wcześniejszej wersji: /serwis-bmw-slask jako strona regionalna, przekierowanie 301 ze starego /obszar-obslugi, 20 stron miast, linkowanie i sitemap.
+
+Nie zmieniono CSS, JavaScript, grafik, panelu CMS ani treści usług.
+
+Kontrola lokalna obejmuje: składnię PHP, poprawność JSON-LD, listę areaServed, zgodność nazw z lokal-seo.php, sitemap, odpowiedzi tras i integralność ZIP. Wynik testów produkcyjnych i Google Search Console pozostaje nieweryfikowany.

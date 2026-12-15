@@ -1,0 +1,24 @@
+BIMMERKINGZ — POPRAWKA CAŁEJ GRAFIKI PODSTRON / 16.11.2026
+
+1) Wykonaj kopię katalogu www z OVH.
+2) Rozpakuj ZIP na komputerze i prześlij zawartość do katalogu www (nie cały folder nadrzędny).
+3) Zachowaj NA SERWERZE obecne panel/data/, panel/config.php, media/realizacje/, media/site/, media/poradniki/.
+   Nie usuwaj ich. W razie pytania o nadpisanie danych lub konfiguracji wybierz NIE.
+4) NIE dotykaj folderu warsztat (osobny folder hostingu).
+5) Po wgraniu wyczyść cache przeglądarki (Ctrl+F5). Nowy styl ładowany jest z /assets/editorial-final.css.
+6) Sprawdź /serwis, /realizacje, /poradniki, /o-nas, /kontakt, pojedyncze usługi i wersję EN.
+7) Panel edycji jest pod /panel/. Dane kontaktowe: 883 133 330, Folwarecka 44, 44-240 Żory.
+
+ZMIANY
+- Własna kompozycja graficzna hero dla podstron: tekst po lewej, fotografia po prawej.
+- Inne zdjęcie hero dla kategorii i siedmiu usług.
+- Karty usług: fotografia w osobnym polu i podpis pod nią; brak tekstu na tle mechanicznych części.
+- Zmiana typografii, odstępów, tytułów, przycisków, realizacji, poradników, FAQ, kontaktu i stopki.
+- Elastyczny układ na telefonach.
+- Nie tworzono żadnych nowych grafik.
+- Panel i SEO pozostają ze źródłowej paczki.
+
+WERYFIKACJA
+Lokalnie poprawny PHP, odpowiedź HTTP 200 dla podstron PL i EN i poprawna składnia nowego CSS.
+Pełny zrzut ekranu w przeglądarce nie był dostępny (lokalny browser blokuje otwarcie plików/localhost).
+Nie jest to test na hostingu OVH; po wgraniu sprawdź koniecznie wynik w przeglądarce.

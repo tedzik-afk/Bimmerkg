@@ -1,0 +1,16 @@
+BIMMERKINGZ — KOMPLETNA STRONA / 17.11.2026
+===========================================
+
+1. ZRÓB KOPIĘ całej bieżącej zawartości katalogu `www` na OVH. Nie ruszaj `warsztat`.
+2. Kopiuj pliki z tej paczki BEZPOŚREDNIO do `www` (index.php ma leżeć w www/index.php).
+3. UWAGA NA ISTNIEJĄCE DANE: NIE NADPISUJ `panel/data/owner.php`, `panel/data/site.json`, `panel/data/projects.php` ani katalogów `media/` z prawdziwymi zdjęciami. Zachowaj stary `panel/config.php`, jeśli już zainstalowałeś panel. Kod instalacyjny jest odrębny — nie ujawniaj go.
+4. NOWE PORADNIKI: paczka zawiera `panel/data/articles.php` z 4 przykładowymi artykułami technicznymi redakcyjnymi. Jeśli masz już własne artykuły, zachowaj istniejący plik `articles.php` i nie nadpisuj go. Jeżeli plik jest nowy, możesz go wgrać; artykuły będą dostępne do edycji w panelu.
+5. Upewnij się, że katalogi `panel/data`, `media/site`, `media/realizacje`, `media/poradniki` mają uprawnienia zapisu przez PHP (zwykle 755 przy poprawnym właścicielu plików; nie ustawiaj 777).
+6. Panel: https://bimmerkingz.pl/panel/ (hasło utworzone przy pierwszym uruchomieniu; w istniejącym panelu zachowaj konto).
+7. Sprawdź: główną, 7 usług, /kontakt, /realizacje, /poradniki, /en/, /robots.txt, /sitemap.xml, przyciski tel/WhatsApp, logowanie panelu i upload zdjęcia.
+8. W Search Console dodaj usługę domenową bimmerkingz.pl (rekord TXT w DNS OVH), następnie zgłoś mapę https://bimmerkingz.pl/sitemap.xml. Google Ads final URL ustaw na https://bimmerkingz.pl/ po sprawdzeniu dostępności.
+9. Zmienna GA4 / Google Ads wymaga osobnego podpięcia kont. Paczka nie zmienia reklam ani konta Google.
+10. Przekierowania w .htaccess: www => bez www (301); HTTP => HTTPS. Upewnij się, że SSL dla obu domen jest aktywny. Jeśli strona zwraca 500, cofnij .htaccess z kopii i sprawdź logi OVH.
+
+Projekt jest niezależny od `warsztat`. Galeria pokazuje wyłącznie realizacje dodane przez właściciela; fikcyjne realizacje nie są publikowane.
+Czcionki Manrope / Barlow Condensed są pobierane z Google Fonts; bez połączenia zostaną użyte czcionki zastępcze.
