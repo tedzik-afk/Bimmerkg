@@ -130,7 +130,7 @@
       h('div', null, h('span', { class: 'nk-eyebrow' }, 'Wynik dekodowania'), h('h2', null, v.model || 'BMW — dane z numeru VIN')),
       h('code', null, r.vin)));
     const dl = h('dl', { class: 'nk-spec' });
-    specRows(r).forEach(([k, val]) => dl.append(h('div', null, h('dt', null, k), h('dd', null, val || '—'))));
+    specRows(r).forEach(([k, val]) => dl.append(h('div', null, h('dt', null, k), h('dd', /^Kod (silnika|typu)/.test(k) && val ? { class: 'nk-code' } : null, val || '—'))));
     frag.append(dl);
 
     // Wyposażenie SA + bolączki

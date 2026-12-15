@@ -153,7 +153,7 @@
     (tiles || []).forEach(t => {
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'nk-tile' + (t.wide ? ' is-wide' : '') + (t.chip ? ' is-chip' : '');
+      b.className = 'nk-tile' + (t.wide ? ' is-wide' : '') + (t.chip ? ' is-chip' : '') + (t.kind === 'engine' ? ' is-code' : '');
       b.textContent = t.label;
       b.addEventListener('click', () => onTile(t));
       tilesBox.appendChild(b);
