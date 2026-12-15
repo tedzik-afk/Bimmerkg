@@ -1,13 +1,25 @@
 User-agent: Googlebot
 Allow: /
 Disallow: /panel/
+Disallow: /api/
+Disallow: /admin.php
+Disallow: /preview/
+Disallow: /local-preview.html
 
 User-agent: AdsBot-Google
 Allow: /
 Disallow: /panel/
+Disallow: /api/
+Disallow: /admin.php
+Disallow: /preview/
+Disallow: /local-preview.html
 
 User-agent: *
 Allow: /
 Disallow: /panel/
+Disallow: /api/
+Disallow: /admin.php
+Disallow: /preview/
+Disallow: /local-preview.html
 
 Sitemap: https://bimmerkingz.pl/sitemap.xml

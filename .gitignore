@@ -1,0 +1,15 @@
+# Sekrety i konfiguracja serwera
+.env
+.env.*
+!.env.example
+
+# Dane klientów i pamięć podręczna (nie commitować)
+api/data/*
+!api/data/.htaccess
+!api/data/.keep
+api/cache/*
+!api/cache/.htaccess
+!api/cache/.keep
+
+.DS_Store
+Thumbs.db

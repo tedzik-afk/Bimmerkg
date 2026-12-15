@@ -7,7 +7,9 @@ $urls=[];
 $pages=['/','/serwis','/realizacje','/poradniki','/o-nas','/kontakt'];
 foreach(['remonty-silnikow','diagnostyka','elektronika-kodowanie','skrzynie-biegow','zawieszenie','m-power','rozrzady'] as $s)$pages[]='/serwis/'.$s;
 foreach($pages as $s)$urls[]=[$s,null];
+$urls[]=['/dekoder-vin',null];
 $urls[]=['/serwis-bmw-slask',null];
+$urls[]=['/polityka-prywatnosci',null];
 foreach(array_keys($bkLocalCities) as $city)$urls[]=['/serwis-bmw/'.$city,null];
 foreach(bk_gallery_all() as $x)if(preg_match('/^[a-f0-9]{16}$/D',(string)($x['id']??'')))$urls[]=['/realizacje/'.$x['id'],$x['created']??null];
 foreach(bk_posts_all() as $x)if(preg_match('/^[a-z0-9-]{3,90}$/D',(string)($x['slug']??'')))$urls[]=['/poradniki/'.$x['slug'],$x['modified']??($x['created']??null)];
@@ -24,7 +26,7 @@ foreach($urls as [$path,$date])foreach(['pl','en'] as $lang){
  $hasEn=true;
  if(str_starts_with($path,'/poradniki/')){foreach(bk_posts_all() as $a){if('/poradniki/'.($a['slug']??'')===$path){$hasEn=trim((string)($a['title_en']??''))!==''&&trim((string)($a['content_en']??''))!=='';break;}}}
  if(str_starts_with($path,'/realizacje/')){foreach(bk_gallery_all() as $g){if('/realizacje/'.($g['id']??'')===$path){$hasEn=trim((string)($g['title_en']??''))!==''&&trim((string)($g['description_en']??''))!=='';break;}}}
- if(str_starts_with($path,'/serwis-bmw/')||$path==='/serwis-bmw-slask')$hasEn=false;
+ if(str_starts_with($path,'/serwis-bmw/')||in_array($path,['/serwis-bmw-slask','/dekoder-vin','/polityka-prywatnosci'],true))$hasEn=false;
  if($lang==='en'&&!$hasEn)continue;
  $pl='https://bimmerkingz.pl'.$path; $en='https://bimmerkingz.pl/en'.($path==='/'?'/':$path);$loc=$lang==='pl'?$pl:$en;
  echo '<url><loc>'.$esc($loc).'</loc>';
