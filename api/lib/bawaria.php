@@ -2,14 +2,19 @@
 /**
  * BIMMERKINGZ — adapter katalogu sklepbawariamotors.pl (Level4 / FrogzeeCommerce, front Next.js App Router).
  *
- * Przepływ (odtworzony z ruchu przeglądarki):
+ * Przepływ (odtworzony z ruchu przeglądarki — plik HAR ze sklepu):
  *   1. Wyszukanie VIN — akcja serwera Next.js: POST z nagłówkami Next-Action, Next-Router-State-Tree,
  *      Content-Type: text/plain;charset=UTF-8 i treścią z argumentami akcji (domyślnie ["<7 ostatnich znaków VIN>"]).
  *      Odpowiedź (React Server Components, text/x-component) zawiera pozycje {type, value, label}, np.
  *      label: "WBA6A81000D967945 BMW 6' F06 Gran Coupé Gran Coupé 640dX N57Z ECE 2014-06-25".
- *   2. Wybór pojazdu — sklep trzyma go w ciasteczku .FrogzeeCommerce.Vin = URL-encoded JSON {type, value, label}.
- *   3. Dane pojazdu — żądanie RSC strony z tym ciasteczkiem (nagłówki RSC: 1, Next-Router-State-Tree, Next-Url),
- *      z którego odczytujemy dane, wyposażenie seryjne, opcje SA/FA i ilości płynów.
+ *      Gdy wyszukiwarka jest niedostępna, korzystamy z listy ostatnio wybieranych pojazdów konta (lastFilters).
+ *   2. Wybór pojazdu — akcja serwera (BAWARIA_SELECT_ACTION_ID), multipart/form-data:
+ *      _1_catalogId=<katalog>, _1_vin=<JSON {type,value,label}>, 0=[{"success":true,"errors":[]},"$K1"]
+ *      (+ ciasteczko .FrogzeeCommerce.Vin). Odpowiedź RSC zawiera obiekt vehicleInfo:
+ *      vehicleShortInfo (Vin, Region, Seria, Typ, Model, Nadwozie, Przekładnia, Ukł. kierowniczy, Silnik, Data produkcji),
+ *      vehicleData (Drzwi, Pojemność, Moc, Lakier, Tapicerka, Poziom integracji…), standardEquipment, optionalEquipment,
+ *      fillQuantity (ilości płynów), technicalCampaigns — wszystko jako listy {key, value}.
+ *   3. Zapas: żądanie RSC strony z ciasteczkiem .FrogzeeCommerce.Vin i odczyt tabel z drzewa elementów.
  *
  * Sesja: ciasteczka konta B2B (.FrogzeeCommerce.Authentication itd.) z panelu /admin.php (api/data/bawaria-session.json)
  * albo z BAWARIA_COOKIE w .env. Ciasteczka odświeżone przez sklep są zapisywane z powrotem. Po wygaśnięciu sesji
@@ -323,7 +328,7 @@ final class BkBawariaClient
     }
 
     /** Żądanie z automatycznym ponownym logowaniem po wygaśnięciu sesji (jedna próba). */
-    private function authed(string $method, string $url, array $headers, ?string $body = null, array $extraCookies = []): ?array
+    private function authed(string $method, string $url, array $headers, string|array|null $body = null, array $extraCookies = []): ?array
     {
         if (!isset($this->cookies[self::AUTH_COOKIE]) && !$this->login()) {
             return null;
@@ -392,6 +397,26 @@ final class BkBawariaClient
      * @return array<int,array{type:string,value:string,label:string,parsed:array}>|null
      */
     private function searchVin(string $vin7): ?array
+    {
+        $found = $this->searchVinRemote($vin7);
+        if (!$found) {
+            // Zapas: pojazdy ostatnio wybierane na koncie sklepu (lastFilters na stronie głównej).
+            $err = $this->lastError;
+            $res = $this->authed('GET', $this->base . '/?_rsc=' . substr(sha1((string) microtime(true)), 0, 12), $this->rscHeaders('/'));
+            $recent = $res === null ? [] : self::candidates($res['body'], $vin7);
+            if ($recent) {
+                $this->lastError = '';
+                return $recent;
+            }
+            $this->lastError = $found === null
+                ? 'Wyszukiwarka VIN sklepu jest niedostępna (' . rtrim($err, '.') . '), a pojazdu nie ma na liście ostatnio wybieranych na koncie sklepu.'
+                : $err;
+        }
+        return $found;
+    }
+
+    /** Wyszukiwarka VIN sklepu (endpoint JSON albo akcja serwera). */
+    private function searchVinRemote(string $vin7): ?array
     {
         $url = (string) bk_env('BAWARIA_VIN_SEARCH_URL', '');
         if ($url !== '') {
@@ -493,12 +518,59 @@ final class BkBawariaClient
     /** Pobiera stronę z wybranym pojazdem (ciasteczko .FrogzeeCommerce.Vin) i odczytuje komplet danych. */
     private function vehicleDetails(array $candidate): ?array
     {
-        $vinCookie = rawurlencode(json_encode(['type' => $candidate['type'], 'value' => $candidate['value'], 'label' => $candidate['label']], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: '');
+        $vinJson = json_encode(['type' => $candidate['type'], 'value' => $candidate['value'], 'label' => $candidate['label']], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: '';
+        $vinCookie = rawurlencode($vinJson);
+        $vehicle = bk_bawaria_vehicle_base($candidate['parsed']);
+
+        // 1) Akcja wyboru pojazdu (dokładnie jak w przeglądarce) → obiekt vehicleInfo.
+        $selectId = (string) bk_env('BAWARIA_SELECT_ACTION_ID', '602800b302447518dcf7fd8e16dd508043f40534a3');
+        if ($selectId !== '') {
+            $headers = $this->rscHeaders('/') + ['Next-Action' => $selectId];
+            unset($headers['RSC'], $headers['Next-Url']);
+            $form = [
+                '_1_catalogId' => (string) bk_env('BAWARIA_CATALOG_ID', '68481e5f7e32dc54f5266541'),
+                '_1_vin' => $vinJson,
+                '0' => '[{"success":true,"errors":[]},"$K1"]',
+            ];
+            $res = $this->authed('POST', $this->base . '/', $headers, $form, [self::VIN_COOKIE => $vinCookie]);
+            $info = $res === null ? null : bk_bawaria_vehicle_info($res['body']);
+            if ($info !== null) {
+                if ($info['fields']['vin'] !== '' && $info['fields']['vin'] !== $candidate['parsed']['vin']) {
+                    $this->lastError = 'Sklep zwrócił dane innego pojazdu (' . $info['fields']['vin'] . ') — odrzucono.';
+                    return null;
+                }
+                foreach ($info['fields'] as $k => $v) {
+                    if ($v !== '') {
+                        $vehicle[$k] = $v;
+                    }
+                }
+                foreach (['standard', 'sa', 'fluids', 'extra', 'campaigns'] as $k) {
+                    $vehicle[$k] = $info[$k];
+                }
+                if ($vehicle['standard'] || $vehicle['sa']) {
+                    return $vehicle;
+                }
+            }
+            $this->lastError = '';
+        }
+
+        // 2) Zapas: strona z ciasteczkiem wybranego pojazdu.
         $path = str_replace(['{ID}', '{VIN7}', '{VIN17}'], [rawurlencode($candidate['value']), rawurlencode(substr($candidate['parsed']['vin'], -7)), rawurlencode($candidate['parsed']['vin'])],
             (string) bk_env('BAWARIA_VEHICLE_PATH', '/'));
         $sep = str_contains($path, '?') ? '&' : '?';
         $res = $this->authed('GET', $this->base . $path . $sep . '_rsc=' . substr(sha1((string) microtime(true)), 0, 12), $this->rscHeaders($path), null, [self::VIN_COOKIE => $vinCookie]);
-        $vehicle = bk_bawaria_vehicle_base($candidate['parsed']);
+        $info = $res === null ? null : bk_bawaria_vehicle_info($res['body']);
+        if ($info !== null && ($info['standard'] || $info['sa']) && in_array($info['fields']['vin'], ['', $candidate['parsed']['vin']], true)) {
+            foreach ($info['fields'] as $k => $v) {
+                if ($v !== '') {
+                    $vehicle[$k] = $v;
+                }
+            }
+            foreach (['standard', 'sa', 'fluids', 'extra', 'campaigns'] as $k) {
+                $vehicle[$k] = $info[$k];
+            }
+            return $vehicle;
+        }
         if ($res !== null) {
             $details = str_starts_with(ltrim($res['body']), '<') ? bk_bawaria_extract_html($res['body']) : bk_bawaria_extract_rsc($res['body']);
             // Zabezpieczenie: strona musi dotyczyć wybranego auta (np. gdy sklep zignorował ciasteczko .FrogzeeCommerce.Vin).
@@ -728,7 +800,121 @@ function bk_bawaria_vehicle_base(array $p): array
         'drive' => '',
         // Tylko na potrzeby zaleceń/wyceny (nie wyświetlamy): sufiks "X" w oznaczeniu modelu (np. 640dX) = xDrive.
         'drive_hint' => preg_match('/\d[a-z]{0,2}X$/', $model) ? 'xdrive' : '',
-        'standard' => [], 'sa' => [], 'fluids' => [],
+        'standard' => [], 'sa' => [], 'fluids' => [], 'extra' => [], 'campaigns' => [],
+    ];
+}
+
+/** Naprawa podwójnie zakodowanego UTF-8 ("SkÃ³ra" → "Skóra"), jeśli występuje. */
+function bk_bawaria_text(mixed $s): string
+{
+    $s = trim((string) $s);
+    if ($s !== '' && preg_match('/[ÃÅÄÂ][^\x00-\x7F]/u', $s)) {
+        $b = @iconv('UTF-8', 'Windows-1252//IGNORE', $s);
+        if (is_string($b) && $b !== '' && mb_check_encoding($b, 'UTF-8')) {
+            return $b;
+        }
+    }
+    return $s;
+}
+
+/** Rozwiązuje referencje RSC ("$4f") w obrębie wartości. */
+function bk_bawaria_resolve(mixed $v, array $rows, int $depth = 0): mixed
+{
+    if ($depth > 20) {
+        return $v;
+    }
+    if (is_string($v) && preg_match('/^\$([0-9a-f]+)$/i', $v, $m) && array_key_exists($m[1], $rows)) {
+        return bk_bawaria_resolve($rows[$m[1]], $rows, $depth + 1);
+    }
+    if (is_array($v)) {
+        foreach ($v as $k => $x) {
+            $v[$k] = bk_bawaria_resolve($x, $rows, $depth + 1);
+        }
+    }
+    return $v;
+}
+
+/**
+ * Odczyt obiektu vehicleInfo z odpowiedzi sklepu (props komponentu karty pojazdu).
+ * @return array{fields:array<string,string>,standard:array,sa:array,fluids:array,extra:array,campaigns:array}|null
+ */
+function bk_bawaria_vehicle_info(string $body): ?array
+{
+    $rows = BkRsc::parse($body);
+    $info = null;
+    BkRsc::walk($rows, static function ($node) use (&$info, $rows): void {
+        if ($info === null && is_array($node) && array_key_exists('vehicleInfo', $node)) {
+            $vi = bk_bawaria_resolve($node['vehicleInfo'], $rows);
+            if (is_array($vi) && (isset($vi['vehicleShortInfo']) || isset($vi['optionalEquipment']) || isset($vi['standardEquipment']))) {
+                $info = $vi;
+            }
+        }
+    });
+    if ($info === null) {
+        return null;
+    }
+    $pairs = static function (mixed $list): array {
+        $out = [];
+        foreach (is_array($list) ? $list : [] as $row) {
+            if (is_array($row) && isset($row['key'])) {
+                $out[] = [bk_bawaria_text($row['key']), is_scalar($row['value'] ?? null) ? (string) $row['value'] : ''];
+            }
+        }
+        return $out;
+    };
+    $fields = array_fill_keys(['vin', 'region', 'series', 'type', 'model', 'body', 'gearbox', 'engine_code', 'production_date', 'power', 'paint', 'upholstery', 'drive'], '');
+    $extra = [];
+    foreach ($pairs($info['vehicleShortInfo'] ?? []) as [$k, $v]) {
+        $v = bk_bawaria_text($v);
+        $f = bk_bawaria_field_for($k);
+        if ($f === 'vin') {
+            $v = strtoupper(explode(' ', $v)[0]); // "WBA5J91070D494188 D494188"
+        }
+        if ($f !== null && $fields[$f] === '') {
+            $fields[$f] = $v;
+        } elseif ($v !== '') {
+            $extra[] = ['label' => $k, 'value' => $v];
+        }
+    }
+    foreach ($pairs($info['vehicleData'] ?? []) as [$k, $v]) {
+        $v = bk_bawaria_text($v);
+        $f = bk_bawaria_field_for($k);
+        if ($f === 'power' && preg_match('/kw/i', $k) && preg_match('/^\d+$/', $v)) {
+            $v .= ' kW';
+        }
+        if ($f !== null && $f !== 'engine_code' && $fields[$f] === '') {
+            $fields[$f] = $v;
+        } elseif ($v !== '' && !($f === 'engine_code' && $v === $fields['engine_code'])) {
+            $extra[] = ['label' => $f === 'engine_code' ? 'Oznaczenie silnika (dane pojazdu)' : $k, 'value' => $v];
+        }
+    }
+    $equip = static function (mixed $list) use ($pairs): array {
+        $out = [];
+        foreach ($pairs($list) as [$code, $name]) {
+            $norm = bk_bawaria_sa_code($code) ?? strtoupper($code);
+            $out[] = ['code' => $norm, 'name' => bk_bawaria_text($name)];
+        }
+        return $out;
+    };
+    $fluids = [];
+    foreach ($pairs($info['fillQuantity'] ?? []) as [$k, $v]) {
+        $d = json_decode($v, true);
+        $val = is_array($d) ? (string) ($d['value'] ?? '') : $v;
+        $note = is_array($d) ? bk_bawaria_text($d['info'] ?? '') : '';
+        // Ilości napełnienia w katalogu BMW podawane są w litrach.
+        $fluids[] = ['name' => $k, 'value' => preg_match('/^\d+(?:[.,]\d+)?$/', $val) ? $val . ' l' : bk_bawaria_text($val), 'note' => $note];
+    }
+    $campaigns = [];
+    foreach ($pairs($info['technicalCampaigns'] ?? []) as [$k, $v]) {
+        $campaigns[] = ['code' => $k, 'name' => bk_bawaria_text($v)];
+    }
+    return [
+        'fields' => $fields,
+        'standard' => $equip($info['standardEquipment'] ?? []),
+        'sa' => $equip($info['optionalEquipment'] ?? []),
+        'fluids' => $fluids,
+        'extra' => $extra,
+        'campaigns' => $campaigns,
     ];
 }
 
@@ -774,6 +960,9 @@ function bk_bawaria_section_for(string $heading): ?string
 function bk_bawaria_sa_code(string $s): ?string
 {
     $s = strtoupper(trim($s));
+    if (preg_match('/^0([0-9A-Z]{3})$/', $s, $m)) { // katalog: "0205", "01CC", "02K2"
+        return 'S' . $m[1] . 'A';
+    }
     return preg_match('/^S?([0-9][0-9A-Z]{2})A?$/', $s, $m) ? 'S' . $m[1] . 'A' : null;
 }
 

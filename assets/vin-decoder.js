@@ -132,9 +132,12 @@
     return [
       ['VIN', v.vin || r.vin], ['Region', v.region], ['Seria', v.series], ['Typ', v.type], ['Model', v.model], ['Nadwozie', v.body],
       ['Przekładnia', v.gearbox], ['Silnik', v.engine_code], ['Data produkcji', v.production_date],
-      ['Moc', v.power], ['Napęd', v.drive], ['Lakier', v.paint], ['Tapicerka', v.upholstery]
+      ['Moc', v.power], ['Napęd', v.drive], ['Lakier', v.paint], ['Tapicerka', v.upholstery],
+      ...(v.extra || []).map(e => [e.label, e.value])
     ].filter(([k, val]) => val || ['VIN', 'Region', 'Seria', 'Typ', 'Model', 'Nadwozie', 'Przekładnia', 'Silnik', 'Data produkcji'].includes(k));
   }
+  /** Wspólne uwagi do ilości płynów (katalog powtarza je przy każdej pozycji) — pokazujemy raz. */
+  const fluidNotes = v => Array.from(new Set((v.fluids || []).map(f => f.note).filter(Boolean)));
   const vehicleTitle = v => [v.series, v.model].filter(Boolean).join(' ') || 'Pojazd z katalogu BMW';
 
   /** Grupuje kody w kolejności grup tematycznych przekazanej z API. */
@@ -199,7 +202,13 @@
         h('div', { class: 'nk-panel-head' }, h('h3', null, 'Ilość płynów (' + v.fluids.length + ')')),
         h('div', { class: 'nk-panel-body' }, h('table', { class: 'nk-fluids-table' },
           h('thead', null, h('tr', null, h('th', { scope: 'col' }, 'Płyn / układ'), h('th', { scope: 'col' }, 'Ilość'))),
-          h('tbody', null, v.fluids.map(f => h('tr', null, h('td', null, f.name), h('td', null, f.value))))))));
+          h('tbody', null, v.fluids.map(f => h('tr', null, h('td', null, f.name), h('td', null, f.value))))),
+          fluidNotes(v).map(n => h('p', { class: 'nk-muted nk-fluids-note' }, 'Uwagi katalogu: ' + n)))));
+    }
+    if ((v.campaigns || []).length) {
+      frag.append(h('section', { class: 'nk-panel nk-fluids', 'aria-label': 'Akcje techniczne' },
+        h('div', { class: 'nk-panel-head' }, h('h3', null, 'Akcje techniczne (' + v.campaigns.length + ')')),
+        h('div', { class: 'nk-panel-body' }, h('ul', { class: 'nk-sa-list nk-campaigns' }, v.campaigns.map(c => h('li', null, h('code', null, c.code), h('span', null, c.name)))))));
     }
 
     // Wycena
@@ -337,6 +346,23 @@
           doc.setTextColor(28, 28, 30); doc.text(nl, M + 2, y);
           doc.setFont('Sans', 'bold'); doc.text(vl, M + 98, y);
           y += hgt;
+        });
+        fluidNotes(r.vehicle).forEach(n => {
+          doc.setFont('Sans', 'normal'); doc.setFontSize(8.5); doc.setTextColor(91, 91, 96);
+          const nl = doc.splitTextToSize('Uwagi katalogu: ' + n, W - 2 * M);
+          ensure(nl.length * 4 + 3); y += 2; doc.text(nl, M, y); y += nl.length * 4 + 1;
+        });
+      }
+      const camps = r.vehicle.campaigns || [];
+      if (camps.length) {
+        sectionTitle('Akcje techniczne', camps.length);
+        camps.forEach(c => {
+          doc.setFont('Sans', 'normal'); doc.setFontSize(9);
+          const lines = doc.splitTextToSize(c.name || '', W - 2 * M - 30);
+          ensure(lines.length * 4.6 + 1.5);
+          doc.setFont('Sans', 'bold'); doc.setTextColor(28, 105, 212); doc.text(c.code, M + 2, y);
+          doc.setFont('Sans', 'normal'); doc.setTextColor(28, 28, 30); doc.text(lines, M + 30, y);
+          y += lines.length * 4.6 + 1.5;
         });
       }
       // Zalecenia

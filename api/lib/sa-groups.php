@@ -24,7 +24,7 @@ function bk_sa_group(string $code, string $name): string
     $rules = [
         'Pakiety i wersje' => '/pakiet|package|linia|line\b|wersja|edition|m sport|individual/u',
         'Bezpieczeństwo i asystenci' => '/asystent|ostrzeg|alarm|czujnik|kamera|parkow|park distance|driving assist|pas ruchu|kolizj|airbag|poduszk|isofix|ciśnienia w oponach|head[- ]?up|night vision|tempomat/u',
-        'Napęd i podwozie' => '/skrzyni|steptronic|xdrive|napęd|zawieszen|amortyz|hamul|układ kierown|kierownicy aktywn|opon|felg|koła|run[- ]?flat|dyferencj|hak|tempomat aktywny|adaptacyjne podwozie/u',
+        'Napęd i podwozie' => '/skrzyni|steptronic|xdrive|napęd|zawieszen|amortyz|hamul|układ kierown|kierownicy aktywn|opon|felg|(?<!doo)koła|kół|run[- ]?flat|dyferencj|hak|tempomat aktywny|adaptacyjne podwozie/u',
         'Oświetlenie i widoczność' => '/świat|reflektor|led|laser|xenon|lusterk|spryskiw|wycieraczk|oświetlen|ambient/u',
         'Komfort i klimatyzacja' => '/klimatyz|ogrzew|wentyl|komfort|bezkluczow|comfort access|soft close|domyk|elektryczn|roleta|dach|szyberdach|przyciemn|pilot|ogrzewanie postojowe/u',
         'Fotele i wnętrze' => '/fotel|siedze|tapicer|skór|kierownica|listw|podłokiet|wnętrz|dywanik|podsufit|uchwyt/u',
@@ -56,7 +56,9 @@ function bk_sa_normalize(array $list): array
             continue;
         }
         // Katalogi podają kody jako "205", "205A", "S205" lub "S205A" — ujednolicamy do "S205A".
-        if (preg_match('/^S?([0-9][0-9A-Z]{2})A?$/', $code, $m)) {
+        if (preg_match('/^0([0-9A-Z]{3})$/', $code, $m)) { // katalog Bawaria: "0205" = S205A
+            $code = 'S' . $m[1] . 'A';
+        } elseif (preg_match('/^S?([0-9][0-9A-Z]{2})A?$/', $code, $m)) {
             $code = 'S' . $m[1] . 'A';
         }
         if (isset($out[$code])) {

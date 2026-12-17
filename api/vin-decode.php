@@ -41,8 +41,8 @@ $vinFull = bk_vin_is_full($vin);
 
 /** Minimalna liczba kodów wyposażenia, poniżej której wynik z cache uznajemy za niepełny i pobieramy ponownie. */
 const BK_SA_MIN_CACHED = 10;
-/** Wersja formatu wpisu w cache (2 = dane z katalogu Next.js: seryjne + opcje + płyny). */
-const BK_VIN_SCHEMA = 2;
+/** Wersja formatu wpisu w cache (3 = vehicleInfo: dane, seryjne, opcje, płyny, akcje techniczne). */
+const BK_VIN_SCHEMA = 3;
 
 $userId = (string) $user['id'];
 $today = date('Y-m-d');
@@ -280,7 +280,9 @@ bk_json([
         'upholstery' => $str('upholstery'),
         'standard' => array_values((array) ($vehicle['standard'] ?? [])),
         'sa' => array_values((array) ($vehicle['sa'] ?? [])),
-        'fluids' => array_values(array_map(static fn($f) => ['name' => (string) ($f['name'] ?? ''), 'value' => (string) ($f['value'] ?? '')], (array) ($vehicle['fluids'] ?? []))),
+        'fluids' => array_values(array_map(static fn($f) => ['name' => (string) ($f['name'] ?? ''), 'value' => (string) ($f['value'] ?? ''), 'note' => (string) ($f['note'] ?? '')], (array) ($vehicle['fluids'] ?? []))),
+        'extra' => array_values(array_map(static fn($e) => ['label' => (string) ($e['label'] ?? ''), 'value' => (string) ($e['value'] ?? '')], (array) ($vehicle['extra'] ?? []))),
+        'campaigns' => array_values(array_map(static fn($c) => ['code' => (string) ($c['code'] ?? ''), 'name' => (string) ($c['name'] ?? '')], (array) ($vehicle['campaigns'] ?? []))),
         'sa_groups' => BK_SA_GROUPS,
     ],
     'advice' => bk_vehicle_advice($forRules),
