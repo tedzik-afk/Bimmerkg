@@ -200,7 +200,7 @@ $totalVins = array_sum(array_map(static fn($r) => count($r['vins']), $rows));
     <p>Status: <strong><?= $catStatus['ok'] ? 'połączenie działa' : ($catStatus['checked'] ? 'błąd' : 'jeszcze nie sprawdzano') ?></strong><?= !$catStatus['ok'] && $catStatus['message'] !== '' ? ' — ' . a($catStatus['message']) : '' ?><?= $catStatus['checked'] ? ' <span class="nk-muted">(' . a($catStatus['checked']) . ')</span>' : '' ?><br>
     Sesja: <?= $catStatus['cookie_source'] !== '' ? 'ciasteczka z: ' . a($catStatus['cookie_source']) . ($catStatus['cookie_updated'] ? ' · ' . a($catStatus['cookie_updated']) : '') : 'brak zapisanych ciasteczek' ?> ·
     Logowanie automatyczne: <?= $catStatus['has_login'] ? 'tak (BAWARIA_EMAIL/PASSWORD)' : 'nie' ?> ·
-    BAWARIA_VIN_ACTION_ID: <?= $catStatus['action_id'] ? 'ustawione' : '<strong>brak — wymagane</strong>' ?></p>
+    Wyszukiwanie VIN: <?= $catStatus['action_id'] ? 'ustawione w .env' : ($catStatus['action_detected'] !== '' ? 'wykryte automatycznie (' . a($catStatus['action_detected']) . ')' : 'wykrywanie automatyczne') ?></p>
     <?php if ($catMsg !== ''): ?><p class="nk-alert" role="status"><?= a($catMsg) ?></p><?php endif; ?>
     <form method="post" class="nk-form" autocomplete="off"><input type="hidden" name="csrf" value="<?= a($csrf) ?>"><input type="hidden" name="action" value="bawaria_cookie">
       <label>Ciasteczka zalogowanej sesji sklepu (nagłówek Cookie z DevTools → Network)<textarea name="cookie" rows="3" required spellcheck="false" placeholder=".FrogzeeCommerce.Authentication=…; .FrogzeeCommerce.LanguageId=…"></textarea></label>

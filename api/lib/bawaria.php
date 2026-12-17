@@ -15,8 +15,9 @@
  * albo z BAWARIA_COOKIE w .env. Ciasteczka odświeżone przez sklep są zapisywane z powrotem. Po wygaśnięciu sesji
  * adapter loguje się sam (BAWARIA_EMAIL / BAWARIA_PASSWORD), a gdy to niemożliwe — zapisuje status do panelu.
  *
- * KALIBRACJA (.env): BAWARIA_VIN_ACTION_ID — wartość nagłówka Next-Action z żądania wyszukiwania VIN (DevTools → Network,
- * żądanie POST po wpisaniu VIN). Pozostałe ustawienia mają wartości domyślne — patrz .env.example.
+ * Wyszukiwanie: BAWARIA_VIN_SEARCH_URL (endpoint JSON autouzupełniania, GET, {VIN7}) albo akcja serwera Next.js —
+ * jej identyfikator (BAWARIA_VIN_ACTION_ID) jest wykrywany automatycznie w plikach JS sklepu, gdy go nie ustawiono.
+ * Pozostałe ustawienia mają wartości domyślne — patrz .env.example.
  * BAWARIA_DEBUG=1 zapisuje surowe odpowiedzi do api/cache/bawaria-debug (do kalibracji parsera).
  * Ceny zakupu B2B nigdy nie opuszczają serwera.
  */
@@ -114,7 +115,8 @@ final class BkBawariaClient
             'cookie_source' => trim((string) ($s['cookie'] ?? '')) !== '' ? (string) ($s['source'] ?? 'panel') : (bk_env('BAWARIA_COOKIE') ? '.env' : ''),
             'cookie_updated' => (string) ($s['updated'] ?? ''),
             'has_login' => self::hasLogin(),
-            'action_id' => bk_env('BAWARIA_VIN_ACTION_ID') !== null,
+            'action_id' => bk_env('BAWARIA_VIN_ACTION_ID') !== null || bk_env('BAWARIA_VIN_SEARCH_URL') !== null,
+            'action_detected' => (string) (bk_json_read(BK_CACHE_DIR . '/bawaria-action.json')['name'] ?? ''),
         ];
     }
 
@@ -383,12 +385,27 @@ final class BkBawariaClient
         return $vehicle;
     }
 
-    /** @return array<int,array{type:string,value:string,label:string,parsed:array}>|null */
+    /**
+     * Autouzupełnianie VIN sklepu → lista pozycji {type, value, label}.
+     * Kolejność: 1) BAWARIA_VIN_SEARCH_URL (endpoint JSON, GET), 2) akcja serwera Next.js (BAWARIA_VIN_ACTION_ID
+     * albo identyfikator wykryty automatycznie w plikach JS sklepu).
+     * @return array<int,array{type:string,value:string,label:string,parsed:array}>|null
+     */
     private function searchVin(string $vin7): ?array
     {
+        $url = (string) bk_env('BAWARIA_VIN_SEARCH_URL', '');
+        if ($url !== '') {
+            $url = str_replace('{VIN7}', rawurlencode($vin7), $url);
+            $res = $this->authed('GET', str_starts_with($url, 'http') ? $url : $this->base . '/' . ltrim($url, '/'),
+                ['Accept' => 'application/json, text/x-component;q=0.9, */*;q=0.5', 'Referer' => $this->base . '/']);
+            return $res === null ? null : self::candidates($res['body'], $vin7);
+        }
         $actionId = (string) bk_env('BAWARIA_VIN_ACTION_ID', '');
         if ($actionId === '') {
-            $this->lastError = 'Brak BAWARIA_VIN_ACTION_ID w .env (wartość nagłówka Next-Action z wyszukiwania VIN w sklepie).';
+            $actionId = $this->discoverActionId() ?? '';
+        }
+        if ($actionId === '') {
+            $this->lastError = $this->lastError ?: 'Nie znaleziono akcji wyszukiwania VIN sklepu. Ustaw BAWARIA_VIN_ACTION_ID (nagłówek Next-Action) albo BAWARIA_VIN_SEARCH_URL.';
             return null;
         }
         $tpl = (string) bk_env('BAWARIA_VIN_ACTION_BODY', '["{VIN7}"]');
@@ -398,12 +415,27 @@ final class BkBawariaClient
         unset($headers['RSC']);
         $res = $this->authed('POST', $this->base . $path, $headers, $body);
         if ($res === null) {
+            if (str_contains($this->lastError, 'HTTP 404') && bk_env('BAWARIA_VIN_ACTION_ID') === null) {
+                @unlink(BK_CACHE_DIR . '/bawaria-action.json'); // nowa wersja sklepu = nowy identyfikator akcji
+            }
             return null;
         }
-        $rows = BkRsc::parse($res['body']);
+        if ($res['status'] === 404 || str_contains($res['body'], 'Server action not found')) {
+            @unlink(BK_CACHE_DIR . '/bawaria-action.json'); // po wdrożeniu nowej wersji sklepu identyfikator się zmienia
+            $this->lastError = 'Sklep nie rozpoznał akcji wyszukiwania VIN (nowa wersja sklepu?). Identyfikator zostanie wykryty ponownie.';
+            return null;
+        }
+        return self::candidates($res['body'], $vin7);
+    }
+
+    /** Wyszukuje w odpowiedzi (JSON lub RSC) obiekty {type, value, label}, których etykieta zaczyna się od VIN. */
+    private static function candidates(string $body, string $vin7): array
+    {
+        $json = json_decode($body, true);
+        $tree = json_last_error() === JSON_ERROR_NONE && is_array($json) ? $json : BkRsc::parse($body);
         $found = [];
-        BkRsc::walk($rows, static function ($node) use (&$found, $vin7): void {
-            if (is_array($node) && isset($node['label'], $node['value']) && is_string($node['label'])) {
+        BkRsc::walk($tree, static function ($node) use (&$found, $vin7): void {
+            if (is_array($node) && isset($node['label'], $node['value']) && is_string($node['label']) && is_scalar($node['value'])) {
                 $p = bk_bawaria_parse_label($node['label']);
                 if ($p !== null && str_ends_with($p['vin'], $vin7)) {
                     $found[(string) $node['value']] = ['type' => (string) ($node['type'] ?? '0'), 'value' => (string) $node['value'], 'label' => $node['label'], 'parsed' => $p];
@@ -411,6 +443,51 @@ final class BkBawariaClient
             }
         });
         return array_values($found);
+    }
+
+    /**
+     * Wykrywa identyfikator akcji serwera wyszukiwania VIN w plikach JS sklepu (Next.js zapisuje go jako
+     * createServerReference("<id>", …, "<nazwaFunkcji>")). Wynik w cache na 24 h.
+     */
+    private function discoverActionId(): ?string
+    {
+        $cacheFile = BK_CACHE_DIR . '/bawaria-action.json';
+        $c = bk_json_read($cacheFile);
+        if (!empty($c['id']) && (int) ($c['t'] ?? 0) > time() - 86400) {
+            return (string) $c['id'];
+        }
+        $home = $this->request('GET', $this->base . '/', ['Accept' => 'text/html']);
+        preg_match_all('#/_next/static/[^"\'\s<>]+?\.js#', $home['body'], $m);
+        $chunks = array_slice(array_values(array_unique($m[0])), 0, 60);
+        $best = null;
+        foreach ($chunks as $src) {
+            $js = $this->request('GET', $this->base . $src, ['Accept' => '*/*'])['body'];
+            if (!str_contains($js, 'createServerReference') && !preg_match('/"[0-9a-f]{40,42}"/', $js)) {
+                continue;
+            }
+            // createServerReference)("7f…",o.callServer,void 0,o.findSourceMapURL,"searchVin")
+            if (preg_match_all('/\(\s*"([0-9a-f]{40,42})"\s*,[^()]{0,160}?"([A-Za-z_$][\w$]*)"\s*\)/', $js, $mm, PREG_SET_ORDER)) {
+                foreach ($mm as [$all, $id, $name]) {
+                    if (preg_match('/vin|vehicle|pojazd|autocomplete/i', $name)) {
+                        $score = (preg_match('/vin/i', $name) ? 2 : 0) + (preg_match('/search|find|auto|suggest|szuk|query/i', $name) ? 1 : 0);
+                        if ($best === null || $score > $best[0]) {
+                            $best = [$score, $id, $name];
+                        }
+                    }
+                }
+            }
+        }
+        if ($best === null) {
+            $this->lastError = 'Nie udało się automatycznie wykryć akcji wyszukiwania VIN. Ustaw BAWARIA_VIN_ACTION_ID lub BAWARIA_VIN_SEARCH_URL w .env.';
+            return null;
+        }
+        try {
+            bk_json_store($cacheFile, static function (array &$d) use ($best): void {
+                $d = ['id' => $best[1], 'name' => $best[2], 't' => time()];
+            });
+        } catch (Throwable) {
+        }
+        return $best[1];
     }
 
     /** Pobiera stronę z wybranym pojazdem (ciasteczko .FrogzeeCommerce.Vin) i odczytuje komplet danych. */
@@ -424,6 +501,12 @@ final class BkBawariaClient
         $vehicle = bk_bawaria_vehicle_base($candidate['parsed']);
         if ($res !== null) {
             $details = str_starts_with(ltrim($res['body']), '<') ? bk_bawaria_extract_html($res['body']) : bk_bawaria_extract_rsc($res['body']);
+            // Zabezpieczenie: strona musi dotyczyć wybranego auta (np. gdy sklep zignorował ciasteczko .FrogzeeCommerce.Vin).
+            $pageVin = strtoupper((string) preg_replace('/\s+/', '', (string) ($details['fields']['vin'] ?? '')));
+            if ($pageVin !== '' && $pageVin !== $candidate['parsed']['vin']) {
+                $this->lastError = 'Sklep zwrócił dane innego pojazdu (' . $pageVin . ') — odrzucono.';
+                return null;
+            }
             foreach ($details['fields'] as $k => $v) {
                 $v = trim((string) $v);
                 // Wartość ze strony pojazdu jest nadrzędna; pełniejszą z etykiety (np. "F06 Gran Coupé") zostawiamy.
@@ -634,7 +717,8 @@ function bk_bawaria_vehicle_base(array $p): array
         'vin' => (string) ($p['vin'] ?? ''),
         'region' => (string) ($p['region'] ?? ''),
         'series' => $series,
-        'type' => (string) ($p['type'] ?? ''),
+        // Typ = kod typu BMW z VIN (znaki 4–7, np. 1A11); strona pojazdu może go nadpisać.
+        'type' => (string) (($p['type'] ?? '') ?: (strlen((string) ($p['vin'] ?? '')) === 17 ? substr((string) $p['vin'], 3, 4) : '')),
         'model' => $model,
         'body' => trim(($p['body_code'] ?? '') . ' ' . ($p['body'] ?? '')),
         'gearbox' => '',
