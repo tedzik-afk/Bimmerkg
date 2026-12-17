@@ -2,13 +2,22 @@
 /**
  * BIMMERKINGZ — dekoder VIN BMW + wycena pakietów (OE Bawaria Motors / OEM Auto Partner).
  *
- * POST JSON {vin} — wymaga zalogowania (api/auth.php) i nagłówka X-CSRF-Token.
+ * POST JSON {vin} — pełny 17-znakowy VIN albo 7 ostatnich znaków (np. D967945).
+ * Wymaga zalogowania (api/auth.php) i nagłówka X-CSRF-Token.
  * Limit: 3 nowe numery VIN dziennie na konto (ponowne sprawdzenie zapisanego VIN nie zużywa limitu).
- * Cache wyników dekodowania: api/cache/vin-cache.json, 30 dni.
+ * Kluczem auta są zawsze 7 ostatnich znaków ($vin7) — tak samo identyfikuje je katalog BMW.
+ *
+ * Źródła danych (w tej kolejności):
+ *   1. cache api/cache/vin-cache.json (30 dni; wpisy z mniej niż 10 kodami SA są pomijane i liczone od nowa),
+ *   2. katalog Bawaria Motors (dane fabryczne egzemplarza),
+ *   3. model OpenAI — tylko dla pełnego VIN; wynik oznaczony jako szacunek (typowa konfiguracja typu i rocznika),
+ *   4. VIN_DEMO_MODE=1 — dane przykładowe.
  */
 declare(strict_types=1);
 require __DIR__ . '/bootstrap.php';
 require __DIR__ . '/lib/vin-local.php';
+require __DIR__ . '/lib/sa-groups.php';
+require __DIR__ . '/lib/vin-ai.php';
 require __DIR__ . '/lib/advice.php';
 require __DIR__ . '/lib/pricing.php';
 require __DIR__ . '/lib/bawaria.php';
@@ -25,15 +34,20 @@ if (!$user) {
 
 $vin = bk_vin_normalize((string) (bk_input()['vin'] ?? ''));
 if (!bk_vin_valid($vin)) {
-    bk_json(['ok' => false, 'error' => 'Numer VIN musi mieć 17 znaków (litery bez I, O, Q oraz cyfry).'], 422);
+    bk_json(['ok' => false, 'error' => 'Wpisz 7 ostatnich znaków VIN lub pełny 17-znakowy VIN (litery bez I, O, Q oraz cyfry).'], 422);
 }
+$vin7 = bk_vin7($vin);
+$vinFull = bk_vin_is_full($vin);
+
+/** Minimalna liczba kodów SA, poniżej której wynik z cache uznajemy za niepełny i liczymy ponownie. */
+const BK_SA_MIN_CACHED = 10;
 
 $userId = (string) $user['id'];
 $today = date('Y-m-d');
 $known = false;
 $newToday = 0;
 foreach (($user['vins'] ?? []) as $row) {
-    if (($row['vin'] ?? '') === $vin) {
+    if (bk_vin7((string) ($row['vin'] ?? '')) === $vin7) {
         $known = true;
     }
     if (str_starts_with((string) ($row['first_checked'] ?? ''), $today)) {
@@ -45,7 +59,7 @@ if (!$known && $newToday >= BK_VIN_DAILY_LIMIT) {
 }
 
 $local = bk_vin_local_decode($vin);
-if (!$local['is_bmw_group']) {
+if ($local['is_bmw_group'] === false) {
     bk_json(['ok' => false, 'error' => 'Ten numer VIN nie wygląda na samochód grupy BMW (prefiks ' . substr($vin, 0, 3) . '). Sprawdź numer w dowodzie rejestracyjnym (pole E).'], 422);
 }
 
@@ -73,14 +87,39 @@ function bk_demo_vehicle(): array
     ];
 }
 
+/** Usuwa z cache wpisy z niepełną listą wyposażenia (np. stare wyniki sprzed rozbudowy dekodera). */
+function bk_vin_cache_prune(): void
+{
+    $file = BK_CACHE_DIR . '/vin-cache.json';
+    if (!is_file($file)) {
+        return;
+    }
+    try {
+        bk_json_store($file, static function (array &$all): void {
+            foreach ($all as $k => $row) {
+                if (count((array) ($row['v']['vehicle']['sa'] ?? [])) < BK_SA_MIN_CACHED) {
+                    unset($all[$k]);
+                }
+            }
+        });
+    } catch (Throwable) {
+    }
+}
+
 $source = 'local';
-$cached = bk_cache_get('vin-cache', $vin, 30 * 86400);
+$cached = bk_cache_get('vin-cache', $vin7, 30 * 86400);
+if ($cached === null) {
+    // Stare wpisy mogły być zapisane pod pełnym VIN.
+    $cached = $vinFull ? bk_cache_get('vin-cache', $vin, 30 * 86400) : null;
+}
 $vehicle = null;
 $live = [];
-if ($cached !== null) {
+if ($cached !== null && count((array) ($cached['vehicle']['sa'] ?? [])) >= BK_SA_MIN_CACHED) {
     $vehicle = $cached['vehicle'] ?? null;
     $live = (array) ($cached['live'] ?? []);
     $source = (string) ($cached['source'] ?? 'cache');
+} elseif ($cached !== null) {
+    bk_vin_cache_prune();
 }
 
 if (!is_array($vehicle)) {
@@ -90,6 +129,9 @@ if (!is_array($vehicle)) {
             $vehicle = $client->decodeVin($vin);
             if (is_array($vehicle)) {
                 $source = 'bawaria';
+                if ($vinFull) {
+                    bk_type_code_learn((string) $local['type_code'], $vehicle);
+                }
                 $familyForJobs = bk_engine_family((string) ($vehicle['engine_code'] ?? ''));
                 $jobs = bk_pricing_jobs();
                 foreach (bk_pricing_jobs_for($vehicle, $familyForJobs) as $key) {
@@ -105,6 +147,16 @@ if (!is_array($vehicle)) {
                     }
                     $live[$key]['oe'] = $complete ? $sumOe : null;
                 }
+            }
+        } catch (Throwable) {
+            $vehicle = null;
+        }
+    }
+    if (!is_array($vehicle) && $vinFull) {
+        try {
+            $vehicle = bk_vin_ai_decode($vin, $local);
+            if (is_array($vehicle)) {
+                $source = 'ai';
             }
         } catch (Throwable) {
             $vehicle = null;
@@ -133,8 +185,11 @@ if (!is_array($vehicle)) {
             $live[$key]['oem_brands'] = array_values(array_unique($brands));
         }
     }
+    if (is_array($vehicle)) {
+        $vehicle['sa'] = bk_sa_normalize((array) ($vehicle['sa'] ?? []));
+    }
     if (is_array($vehicle) && $source !== 'demo') {
-        bk_cache_set('vin-cache', $vin, ['vehicle' => $vehicle, 'live' => $live, 'source' => $source], 30 * 86400);
+        bk_cache_set('vin-cache', $vin7, ['vehicle' => $vehicle, 'live' => $live, 'source' => $source], 30 * 86400);
     }
 }
 
@@ -146,37 +201,44 @@ $family = bk_engine_family((string) ($vehicle['engine_code'] ?? ''));
 $cylinders = bk_engine_cylinders($family);
 
 // Zapis VIN na koncie (z ponowną kontrolą limitu w transakcji).
-try {
-    $allowed = bk_json_store(bk_users_file(), function (array &$users) use ($userId, $vin, $vehicle, $today): bool {
-        if (!isset($users[$userId])) {
-            return false;
-        }
-        $list = $users[$userId]['vins'] ?? [];
-        $count = 0;
-        foreach ($list as $i => $row) {
-            if (($row['vin'] ?? '') === $vin) {
-                $list[$i]['last_checked'] = date('Y-m-d H:i:s');
-                if (!empty($vehicle['model'])) {
-                    $list[$i]['model'] = (string) $vehicle['model'];
-                    $list[$i]['engine'] = (string) $vehicle['engine_code'];
+// Krótki VIN bez odpowiedzi katalogu nie daje żadnych danych — nie zapisujemy go i nie zużywa limitu.
+$allowed = true;
+if ($catalogOk || $vinFull) {
+    try {
+        $allowed = bk_json_store(bk_users_file(), function (array &$users) use ($userId, $vin, $vehicle, $today): bool {
+            if (!isset($users[$userId])) {
+                return false;
+            }
+            $list = $users[$userId]['vins'] ?? [];
+            $count = 0;
+            foreach ($list as $i => $row) {
+                if (bk_vin7((string) ($row['vin'] ?? '')) === bk_vin7($vin)) {
+                    $list[$i]['last_checked'] = date('Y-m-d H:i:s');
+                    if (strlen($vin) === 17) {
+                        $list[$i]['vin'] = $vin;
+                    }
+                    if (!empty($vehicle['model'])) {
+                        $list[$i]['model'] = (string) $vehicle['model'];
+                        $list[$i]['engine'] = (string) $vehicle['engine_code'];
+                    }
+                    $users[$userId]['vins'] = $list;
+                    return true;
                 }
-                $users[$userId]['vins'] = $list;
-                return true;
+                if (str_starts_with((string) ($row['first_checked'] ?? ''), $today)) {
+                    $count++;
+                }
             }
-            if (str_starts_with((string) ($row['first_checked'] ?? ''), $today)) {
-                $count++;
+            if ($count >= BK_VIN_DAILY_LIMIT) {
+                return false;
             }
-        }
-        if ($count >= BK_VIN_DAILY_LIMIT) {
-            return false;
-        }
-        $now = date('Y-m-d H:i:s');
-        $list[] = ['vin' => $vin, 'model' => (string) ($vehicle['model'] ?? ''), 'engine' => (string) ($vehicle['engine_code'] ?? ''), 'first_checked' => $now, 'last_checked' => $now];
-        $users[$userId]['vins'] = $list;
-        return true;
-    });
-} catch (Throwable) {
-    $allowed = true;
+            $now = date('Y-m-d H:i:s');
+            $list[] = ['vin' => $vin, 'model' => (string) ($vehicle['model'] ?? ''), 'engine' => (string) ($vehicle['engine_code'] ?? ''), 'first_checked' => $now, 'last_checked' => $now];
+            $users[$userId]['vins'] = $list;
+            return true;
+        });
+    } catch (Throwable) {
+        $allowed = true;
+    }
 }
 if (!$allowed) {
     bk_json(['ok' => false, 'error' => 'Wykorzystano dzienny limit nowych numerów VIN.'], 429);
@@ -188,8 +250,12 @@ bk_json([
     'vin' => $vin,
     'source' => $source,
     'catalog' => $catalogOk,
+    'vin7' => $vin7,
+    'ai_confidence' => $source === 'ai' ? (string) ($vehicle['ai_confidence'] ?? '') : '',
     'notice' => match (true) {
         $source === 'demo' => 'Tryb demonstracyjny: przykładowe dane pojazdu (VIN_DEMO_MODE=1). Wyłącz po skonfigurowaniu katalogu.',
+        $source === 'ai' => 'Specyfikacja szacunkowa (AI) na podstawie kodu typu i rocznika z numeru VIN — to typowa konfiguracja dla tego modelu, a nie odczyt danych fabrycznych Twojego egzemplarza. Lakier, tapicerkę i rzeczywiste kody SA potwierdzimy w ISTA lub katalogu BMW.',
+        !$catalogOk && !$vinFull => 'Po 7 ostatnich znakach dane pojazdu odczytuje katalog BMW, który jest chwilowo niedostępny. Wpisz pełny 17-znakowy VIN (dowód rejestracyjny, pole E) albo zadzwoń: ' . BK_SITE_PHONE . '.',
         !$catalogOk => 'Katalog części jest chwilowo niedostępny — pokazujemy dane odczytane z samego numeru VIN i orientacyjne widełki. Pełną specyfikację potwierdzimy telefonicznie.',
         default => '',
     },
@@ -205,7 +271,8 @@ bk_json([
         'drive' => (string) ($vehicle['drive'] ?? ''),
         'paint' => (string) ($vehicle['paint'] ?? ''),
         'upholstery' => (string) ($vehicle['upholstery'] ?? ''),
-        'sa' => array_values((array) ($vehicle['sa'] ?? [])),
+        'sa' => bk_sa_normalize((array) ($vehicle['sa'] ?? [])),
+        'sa_groups' => BK_SA_GROUPS,
     ],
     'advice' => bk_vehicle_advice($vehicle),
     'quotes' => bk_build_quotes($vehicle, $family, $cylinders, $live),

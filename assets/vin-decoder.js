@@ -6,7 +6,8 @@
   const $ = (s, r = app) => r.querySelector(s);
   const $$ = (s, r = app) => Array.from(r.querySelectorAll(s));
   const WA = 'https://wa.me/48883133330?text=';
-  const VIN_OK = /^[A-HJ-NPR-Z0-9]{17}$/;
+  const VIN_OK = /^(?:[A-HJ-NPR-Z0-9]{7}|[A-HJ-NPR-Z0-9]{17})$/; // 7 ostatnich znaków albo pełny VIN
+  const VIN_HELP = 'Wpisz 7 ostatnich znaków VIN (np. D967945) lub pełny 17-znakowy VIN — bez liter I, O, Q. Numer znajdziesz w dowodzie rejestracyjnym w polu E.';
 
   /** Bezpieczne tworzenie elementów (tylko textContent — dane z katalogu nie są interpretowane jako HTML). */
   const h = (tag, attrs, ...children) => {
@@ -74,6 +75,8 @@
     form.reset();
     renderUser(res.user);
     vinInput.focus();
+    // VIN przekazany z formularza na stronie głównej (?vin=) — dekodujemy od razu po zalogowaniu.
+    if (VIN_OK.test(vinInput.value)) decode(vinInput.value);
   }));
 
   $('[data-auth-logout]').addEventListener('click', async () => {
@@ -92,7 +95,7 @@
 
   async function decode(raw) {
     const vin = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-    if (!VIN_OK.test(vin)) { setMsg(vinMsg, 'Numer VIN musi mieć 17 znaków (bez liter I, O, Q). Znajdziesz go w dowodzie rejestracyjnym w polu E.', 'error'); return; }
+    if (!VIN_OK.test(vin)) { setMsg(vinMsg, VIN_HELP, 'error'); return; }
     setMsg(vinMsg, '');
     resultBox.textContent = '';
     resultBox.append(h('div', { class: 'nk-loading' }, 'Dekodujemy VIN i pobieramy dane katalogowe…'));
@@ -118,14 +121,30 @@
     return [
       ['Model', v.model], ['Nadwozie / seria', v.body], ['Data produkcji', v.production_date || (l.model_year_hint ? 'rok modelowy ok. ' + l.model_year_hint : '')],
       ['Kod silnika', v.engine_code], ['Moc', v.power], ['Skrzynia biegów', v.gearbox], ['Napęd', v.drive],
-      ['Kod lakieru', v.paint], ['Tapicerka', v.upholstery], ['Producent', l.manufacturer], ['Kod typu (VIN 4–7)', l.type_code]
+      ['Kod lakieru', v.paint || (r.source === 'ai' ? 'potwierdzimy w ISTA' : '')], ['Tapicerka', v.upholstery || (r.source === 'ai' ? 'potwierdzimy w ISTA' : '')],
+      ['Producent', l.manufacturer], ['Kod typu (VIN 4–7)', l.type_code]
     ];
+  }
+
+  /** Nagłówek listy wyposażenia zależny od źródła danych (katalog vs szacunek AI). */
+  const saTitle = r => (r.source === 'ai' ? 'Typowe wyposażenie SA/FA dla modelu — szacunek AI' : 'Wyposażenie fabryczne SA/FA');
+
+  /** Grupuje kody SA w kolejności grup przekazanej z API. */
+  function groupSa(r, items) {
+    const order = (r.vehicle.sa_groups || []);
+    const map = new Map();
+    items.forEach(s => { const g = s.group || 'Inne'; if (!map.has(g)) map.set(g, []); map.get(g).push(s); });
+    return Array.from(map.entries()).sort((a, b) => {
+      const ia = order.indexOf(a[0]), ib = order.indexOf(b[0]);
+      return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
+    });
   }
 
   function renderResult(r) {
     const v = r.vehicle;
     const frag = document.createDocumentFragment();
-    if (r.notice) frag.append(h('p', { class: 'nk-vin-notice' }, r.notice));
+    if (r.notice) frag.append(h('p', { class: 'nk-vin-notice' + (r.source === 'ai' ? ' is-ai' : '') }, r.notice,
+      r.ai_confidence ? ' Pewność identyfikacji modelu: ' + r.ai_confidence + '.' : ''));
     frag.append(h('div', { class: 'nk-vin-head' },
       h('div', null, h('span', { class: 'nk-eyebrow' }, 'Wynik dekodowania'), h('h2', null, v.model || 'BMW — dane z numeru VIN')),
       h('code', null, r.vin)));
@@ -140,11 +159,14 @@
       const needle = (q || '').trim().toLowerCase();
       const items = (v.sa || []).filter(s => !needle || (s.code + ' ' + s.name).toLowerCase().includes(needle));
       if (!items.length) list.append(h('li', null, h('span', null, '—'), h('span', null, (v.sa || []).length ? 'Brak pozycji pasujących do wyszukiwania.' : 'Lista wyposażenia będzie dostępna po połączeniu z katalogiem — potwierdzimy ją telefonicznie.')));
-      items.forEach(s => list.append(h('li', null, h('code', null, s.code), h('span', null, s.name))));
+      groupSa(r, items).forEach(([group, rows]) => {
+        list.append(h('li', { class: 'nk-sa-group' }, h('span', null, group), h('small', null, String(rows.length))));
+        rows.forEach(s => list.append(h('li', null, h('code', null, s.code), h('span', null, s.name))));
+      });
     };
     fill('');
     const saPanel = h('section', { class: 'nk-panel', 'aria-label': 'Wyposażenie fabryczne' },
-      h('div', { class: 'nk-panel-head' }, h('h3', null, 'Wyposażenie fabryczne SA/FA (' + (v.sa || []).length + ')'),
+      h('div', { class: 'nk-panel-head' }, h('h3', null, saTitle(r) + ' (' + (v.sa || []).length + ')'),
         h('button', { type: 'button', class: 'nk-btn nk-btn-primary', onclick: e => downloadPdf(r, e.currentTarget) }, 'POBIERZ SPECYFIKACJĘ PDF')),
       h('div', { class: 'nk-panel-body' },
         h('input', { type: 'search', class: 'nk-sa-search', placeholder: 'Szukaj po kodzie lub nazwie, np. 2TB, xDrive, ogrzewanie', 'aria-label': 'Szukaj w wyposażeniu', oninput: e => fill(e.target.value) }),
@@ -256,15 +278,28 @@
       // Wyposażenie
       y += 6; ensure(14);
       doc.setFont('Sans', 'bold'); doc.setFontSize(12); doc.setTextColor(28, 28, 30);
-      doc.text('Wyposażenie fabryczne (kody SA/FA): ' + (r.vehicle.sa || []).length, M, y); y += 3;
+      doc.text(saTitle(r) + ': ' + (r.vehicle.sa || []).length, M, y); y += 3;
       doc.setDrawColor(28, 105, 212); doc.setLineWidth(.5); doc.line(M, y, M + 24, y); y += 6;
-      doc.setFontSize(9);
-      (r.vehicle.sa || []).forEach(s => {
-        const lines = doc.splitTextToSize(s.name || '', W - 2 * M - 24);
-        ensure(lines.length * 4.6 + 1.5);
-        doc.setFont('Sans', 'bold'); doc.setTextColor(28, 105, 212); doc.text(s.code, M, y);
-        doc.setFont('Sans', 'normal'); doc.setTextColor(28, 28, 30); doc.text(lines, M + 24, y);
-        y += lines.length * 4.6 + 1.5;
+      if (r.source === 'ai') {
+        doc.setFont('Sans', 'normal'); doc.setFontSize(8.5); doc.setTextColor(150, 100, 20);
+        const note = doc.splitTextToSize('Lista szacunkowa: typowa konfiguracja dla kodu typu i rocznika z numeru VIN, a nie odczyt danych fabrycznych egzemplarza. Rzeczywiste kody SA potwierdzimy w ISTA / katalogu BMW.', W - 2 * M);
+        doc.text(note, M, y); y += note.length * 4 + 3;
+      }
+      groupSa(r, r.vehicle.sa || []).forEach(([group, rows]) => {
+        ensure(16);
+        doc.setFillColor(238, 243, 251); doc.rect(M, y - 4.4, W - 2 * M, 6.6, 'F');
+        doc.setFont('Sans', 'bold'); doc.setFontSize(9); doc.setTextColor(18, 72, 153);
+        doc.text(group.toUpperCase() + '  (' + rows.length + ')', M + 2, y); y += 6.4;
+        doc.setFontSize(9);
+        rows.forEach(s => {
+          doc.setFont('Sans', 'normal'); doc.setFontSize(9);
+          const lines = doc.splitTextToSize(s.name || '', W - 2 * M - 26);
+          ensure(lines.length * 4.6 + 1.5);
+          doc.setFont('Sans', 'bold'); doc.setTextColor(28, 105, 212); doc.text(s.code, M + 2, y);
+          doc.setFont('Sans', 'normal'); doc.setTextColor(28, 28, 30); doc.text(lines, M + 26, y);
+          y += lines.length * 4.6 + 1.5;
+        });
+        y += 2;
       });
       if (!(r.vehicle.sa || []).length) { doc.setFont('Sans', 'normal'); doc.text('Lista wyposażenia niedostępna — potwierdzimy ją telefonicznie.', M, y); y += 6; }
       // Zalecenia
@@ -273,6 +308,7 @@
         doc.setFont('Sans', 'bold'); doc.setFontSize(12); doc.setTextColor(28, 28, 30);
         doc.text('Bolączki i zalecenia serwisowe', M, y); y += 3; doc.line(M, y, M + 24, y); y += 6;
         r.advice.forEach(a => {
+          doc.setFont('Sans', 'normal'); doc.setFontSize(9);
           const lines = doc.splitTextToSize(a.text, W - 2 * M - 4);
           ensure(lines.length * 4.4 + 9);
           doc.setFont('Sans', 'bold'); doc.setFontSize(9.5); doc.text(a.title, M, y); y += 5;

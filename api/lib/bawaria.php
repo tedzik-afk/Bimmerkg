@@ -10,14 +10,24 @@
  * i w razie potrzeby ustaw w .env właściwe ścieżki:
  *   BAWARIA_BASE_URL     (domyślnie https://sklepbawariamotors.pl)
  *   BAWARIA_LOGIN_PATH   (strona z formularzem logowania, domyślnie /logowanie)
- *   BAWARIA_VIN_PATH     (strona dekodowania VIN, {VIN} zostanie podmienione, domyślnie /vin/{VIN})
- *   BAWARIA_SEARCH_PATH  (wyszukiwarka części, {VIN} i {Q}, domyślnie /szukaj?vin={VIN}&q={Q})
+ *   BAWARIA_VIN_PATH     (strona dekodowania VIN, domyślnie /vin/{VIN})
+ *   BAWARIA_SEARCH_PATH  (wyszukiwarka części, domyślnie /szukaj?vin={VIN}&q={Q})
+ * Znaczniki w ścieżkach: {VIN} = 7 ostatnich znaków VIN (krótki VIN, którego używają katalogi BMW),
+ * {VIN17} = pełny VIN (pusty, gdy klient podał tylko 7 znaków), {Q} = zapytanie o część.
  * Upewnij się, że regulamin konta B2B dopuszcza automatyczne zapytania.
  */
 declare(strict_types=1);
 
 final class BkBawariaClient
 {
+    /** Podmienia znaczniki {VIN} (7 ostatnich znaków), {VIN17} i {Q} w ścieżce z .env. */
+    private static function path(string $tpl, string $vin, string $query = ''): string
+    {
+        $vin7 = substr($vin, -7);
+        $vin17 = strlen($vin) === 17 ? $vin : '';
+        return str_replace(['{VIN17}', '{VIN}', '{Q}'], [rawurlencode($vin17), rawurlencode($vin7), rawurlencode($query)], $tpl);
+    }
+
     private string $base;
     private string $cookieFile;
     private bool $loggedIn = false;
@@ -132,13 +142,13 @@ final class BkBawariaClient
         return $this->loggedIn = self::looksLoggedIn($res['body']);
     }
 
-    /** Dekodowanie VIN: zwraca znormalizowane dane pojazdu lub null. */
+    /** Dekodowanie VIN (7 lub 17 znaków; katalog pytany jest o 7 ostatnich): znormalizowane dane pojazdu lub null. */
     public function decodeVin(string $vin): ?array
     {
-        if (!$this->login()) {
+        if (!preg_match('/^(?:[A-HJ-NPR-Z0-9]{7}|[A-HJ-NPR-Z0-9]{17})$/', $vin) || !$this->login()) {
             return null;
         }
-        $path = str_replace('{VIN}', rawurlencode($vin), (string) bk_env('BAWARIA_VIN_PATH', '/vin/{VIN}'));
+        $path = self::path((string) bk_env('BAWARIA_VIN_PATH', '/vin/{VIN}'), $vin);
         $res = $this->request($this->base . $path);
         if ($res['status'] >= 400 || $res['body'] === '') {
             return null;
@@ -166,7 +176,7 @@ final class BkBawariaClient
                 $code = (string) ($row['code'] ?? $row['kod'] ?? '');
                 $name = (string) ($row['name'] ?? $row['description'] ?? $row['nazwa'] ?? '');
                 if ($code !== '') {
-                    $sa[] = ['code' => strtoupper($code), 'name' => $name];
+                    $sa[] = ['code' => strtoupper($code), 'name' => $name, 'group' => (string) ($row['group'] ?? $row['category'] ?? '')];
                 }
             }
         }
@@ -250,8 +260,7 @@ final class BkBawariaClient
         if (!$this->login()) {
             return null;
         }
-        $tpl = (string) bk_env('BAWARIA_SEARCH_PATH', '/szukaj?vin={VIN}&q={Q}');
-        $path = str_replace(['{VIN}', '{Q}'], [rawurlencode($vin), rawurlencode($query)], $tpl);
+        $path = self::path((string) bk_env('BAWARIA_SEARCH_PATH', '/szukaj?vin={VIN}&q={Q}'), $vin, $query);
         $res = $this->request($this->base . $path);
         if ($res['status'] >= 400) {
             return null;

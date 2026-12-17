@@ -4,7 +4,8 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const PHONE = '883 133 330';
-  const VIN_RE = /\b([A-HJ-NPR-Z0-9]{17})\b/i;
+  // Pełny VIN albo 7 ostatnich znaków w typowym formacie BMW (litera zakładu + 6 cyfr, np. D967945).
+  const VIN_RE = /\b([A-HJ-NPR-Z0-9]{17}|[A-HJ-NPR-Z][0-9]{6})\b/i;
 
   /* ---------- API helper (CSRF z sesji) ---------- */
   let csrfToken = null;
@@ -117,7 +118,7 @@
     { id: 'symptom', label: 'Mam objaw / błąd w aucie' },
     { id: 'aos', label: 'Przegląd okresowy z wpisem w książkę BMW (AOS)' }
   ];
-  const GREETING = 'Dzień dobry! Jestem Doradcą BMW AI serwisu BIMMERKINGZ w Żorach. Wybierz temat poniżej albo napisz własne pytanie — możesz też wkleić 17-znakowy VIN.';
+  const GREETING = 'Dzień dobry! Jestem Doradcą BMW AI serwisu BIMMERKINGZ w Żorach. Wybierz temat poniżej albo napisz własne pytanie — możesz też wkleić VIN (7 ostatnich znaków lub pełny 17-znakowy).';
 
   let state = { messages: [], context: {}, tiles: null, started: false };
   try { const s = JSON.parse(sessionStorage.getItem(STORE) || 'null'); if (s && Array.isArray(s.messages)) state = Object.assign(state, s); } catch (e) { /* brak */ }
@@ -232,7 +233,7 @@
     if (t.kind === 'mode') {
       state.context.mode = t.value;
       pushMsg('user', t.label);
-      pushMsg('assistant', 'Świetnie. Wklej teraz 17-znakowy numer VIN (dowód rejestracyjny, pole E) i napisz, czego dotyczy wycena — np. rozrząd, serwis olejowy, skrzynia ZF. Jeśli nie masz VIN pod ręką, wybierz silnik.');
+      pushMsg('assistant', 'Świetnie. Wklej teraz VIN — wystarczy 7 ostatnich znaków lub pełny 17-znakowy numer (dowód rejestracyjny, pole E) i napisz, czego dotyczy wycena — np. rozrząd, serwis olejowy, skrzynia ZF. Jeśli nie masz VIN pod ręką, wybierz silnik.');
       setTiles([
         { kind: 'start', id: 'engine', label: 'Nie mam VIN — wybiorę silnik', chip: true },
         { kind: 'reply', label: 'Rozrząd', chip: true },

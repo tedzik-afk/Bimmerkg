@@ -11,13 +11,32 @@ function bk_vin_normalize(string $vin): string
     return strtoupper(preg_replace('/[\s-]+/', '', $vin) ?? '');
 }
 
+/** Akceptuje pełny 17-znakowy VIN albo 7 ostatnich znaków (krótki VIN używany w katalogach BMW, np. D967945). */
 function bk_vin_valid(string $vin): bool
 {
-    return (bool) preg_match('/^[A-HJ-NPR-Z0-9]{17}$/', $vin);
+    return (bool) preg_match('/^(?:[A-HJ-NPR-Z0-9]{7}|[A-HJ-NPR-Z0-9]{17})$/', $vin);
+}
+
+function bk_vin_is_full(string $vin): bool
+{
+    return strlen($vin) === 17;
+}
+
+/** 7 ostatnich znaków VIN (litera zakładu + numer seryjny) — klucz w katalogu BMW, cache i historii konta. */
+function bk_vin7(string $vin): string
+{
+    return substr($vin, -7);
 }
 
 function bk_vin_local_decode(string $vin): array
 {
+    if (!bk_vin_is_full($vin)) {
+        // Krótki VIN nie zawiera producenta, typu ani rocznika — te dane poda dopiero katalog.
+        return [
+            'vin' => $vin, 'manufacturer' => '', 'is_bmw_group' => null, 'type_code' => '',
+            'model_year_hint' => '', 'serial' => $vin, 'short_vin' => $vin,
+        ];
+    }
     $wmi = substr($vin, 0, 3);
     $makers = [
         'WBA' => 'BMW AG (samochody osobowe)',
