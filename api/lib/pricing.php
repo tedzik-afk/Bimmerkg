@@ -119,8 +119,8 @@ function bk_build_quotes(array $vehicle, string $family, int $cylinders, array $
             'scope' => $job['scope'],
             'parts' => array_map(static fn($p) => ['name' => $p[0], 'qty' => $p[2]], $job['parts']),
             'labor' => $labor,
-            'oe' => ['min' => $oe[0], 'max' => $oe[1], 'live' => is_float($liveOe) && $liveOe > 0, 'supplier' => 'Oryginał OE BMW (Bawaria Motors)'],
-            'oem' => ['min' => $oem[0], 'max' => $oem[1], 'live' => is_float($liveOem) && $liveOem > 0, 'supplier' => 'Zamiennik pierwszego montażu OEM (Auto Partner)',
+            'oe' => ['min' => $oe[0], 'max' => $oe[1], 'live' => is_float($liveOe) && $liveOe > 0, 'supplier' => 'Oryginał OE BMW'],
+            'oem' => ['min' => $oem[0], 'max' => $oem[1], 'live' => is_float($liveOem) && $liveOem > 0, 'supplier' => 'Zamiennik pierwszego montażu OEM',
                 'brands' => array_values(array_slice((array) ($live[$key]['oem_brands'] ?? []), 0, 6))],
         ];
     }

@@ -219,7 +219,7 @@
       h('button', { type: 'button', 'data-mode': 'fit', 'aria-pressed': 'true', onclick: () => setMode('fit') }, 'Części + Montaż w BIMMERKINGZ Żory'),
       h('button', { type: 'button', 'data-mode': 'parts', 'aria-pressed': 'false', onclick: () => setMode('parts') }, 'Sam zestaw części dobranych po VIN — wysyłka / odbiór'));
     frag.append(h('section', { 'aria-label': 'Wycena' }, h('span', { class: 'nk-eyebrow', style: 'margin-top:40px' }, 'Orientacyjna wycena'), h('h2', null, 'Wybierz tryb wyceny'), modeBox, quotesBox,
-      h('p', { class: 'nk-disclaimer' }, 'Ceny brutto, orientacyjne widełki. Oryginał OE BMW — źródło: Bawaria Motors; zamiennik pierwszego montażu OEM (m.in. ZF, Iwis, INA, Mahle, Mann, Lemförder) — źródło: Auto Partner. „Cena na żywo” oznacza aktualną dostępność w katalogu; pozostałe wartości są szacunkiem serwisu. Ostateczny kosztorys potwierdzamy po weryfikacji VIN i — przy naprawach — po diagnostyce.')));
+      h('p', { class: 'nk-disclaimer' }, 'Ceny brutto, orientacyjne widełki. Oryginał OE BMW oraz zamiennik pierwszego montażu OEM (m.in. ZF, Iwis, INA, Mahle, Mann, Lemförder). „Cena na żywo” oznacza aktualną dostępność w katalogu; pozostałe wartości są szacunkiem serwisu. Ostateczny kosztorys potwierdzamy po weryfikacji VIN i — przy naprawach — po diagnostyce.')));
     resultBox.append(frag);
     mode = 'fit';
     renderQuotes(r, quotesBox);
@@ -243,7 +243,7 @@
       ].join('\n');
       box.append(h('article', { class: 'nk-quote' },
         h('div', { class: 'nk-quote-head' }, h('h4', null, q.name), h('p', null, q.scope)),
-        h('div', { class: 'nk-quote-cols' }, col(q.oe, 'Oryginał OE BMW (Bawaria Motors)'), col(q.oem, 'Zamiennik pierwszego montażu OEM (Auto Partner)')),
+        h('div', { class: 'nk-quote-cols' }, col(q.oe, 'Oryginał OE BMW'), col(q.oem, 'Zamiennik pierwszego montażu OEM')),
         h('div', { class: 'nk-quote-foot' },
           h('span', null, mode === 'fit' ? 'W cenie robocizna: ' + pln(q.labor) + (q.key === 'oil' || q.key === 'timing' ? ' · wpis AOS' : '') : 'Bez robocizny · wysyłka lub odbiór w Żorach'),
           h('a', { class: 'nk-btn nk-btn-primary', href: WA + encodeURIComponent(summary), target: '_blank', rel: 'noopener noreferrer' }, mode === 'fit' ? 'Umów montaż na WhatsApp' : 'Zamów zestaw na WhatsApp'))));

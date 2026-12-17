@@ -162,9 +162,10 @@ if (!is_array($vehicle)) {
     }
     if (!is_array($vehicle)) {
         // Brak prawdziwych danych = brak wyniku. Nie zapisujemy VIN-u i nie zużywamy limitu.
+        // Komunikaty dla klienta są stałe — tekst błędu adaptera katalogu nie trafia do przeglądarki.
         $notFound = str_contains($error, 'nie znalazł');
         bk_json(['ok' => false, 'catalog' => false, 'error' => $notFound
-            ? $error . ' Sprawdź numer w dowodzie rejestracyjnym (pole E) lub wpisz pełny 17-znakowy VIN.'
+            ? 'Katalog nie znalazł pojazdu o numerze kończącym się na ' . $vin7 . '. Sprawdź numer w dowodzie rejestracyjnym (pole E) lub wpisz pełny 17-znakowy VIN.'
             : 'Katalog BMW jest chwilowo niedostępny, więc nie możemy pokazać oryginalnych danych pojazdu (nie pokazujemy danych szacunkowych). Spróbuj za kilka minut lub zadzwoń: ' . BK_SITE_PHONE . '. Limit nie został zużyty.'], $notFound ? 404 : 503);
     }
     if (bk_ap_configured()) {
@@ -254,7 +255,7 @@ bk_json([
     'ok' => true,
     'vin' => $vin,
     'vin7' => $vin7,
-    'source' => $source,
+    'source' => $source === 'bawaria' ? 'catalog' : $source, // nazwa dostawcy nie trafia do przeglądarki
     'catalog' => $source === 'bawaria',
     'notice' => $source === 'demo' ? 'TRYB DEMO: przykładowe dane, nie odczyt katalogu (VIN_DEMO_MODE=1). Wyłącz po skonfigurowaniu katalogu.' : '',
     'vehicle' => [

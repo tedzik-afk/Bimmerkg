@@ -422,4 +422,4 @@ $bkFaqBlock=static function(array $faq,string $title) use ($en): string {
   <div class="nk-cookie-actions"><button type="button" class="nk-btn nk-btn-ghost-dark" data-cookie-customize><?=$en?'Customise':'Dostosuj'?></button><button type="button" class="nk-btn nk-btn-ghost-dark" data-cookie-reject><?=$en?'Reject':'Odrzuć'?></button><button type="button" class="nk-btn nk-btn-primary" data-cookie-accept><?=$en?'Accept all':'Akceptuj wszystkie'?></button></div>
  </div>
 </div>
-<script src="/assets/bk-app.js?v=20261217" defer></script><?php if($page==='dekoder-vin'):?><script src="/assets/vin-decoder.js?v=20261219" defer></script><?php endif;?></body></html>
+<script src="/assets/bk-app.js?v=20261217" defer></script><?php if($page==='dekoder-vin'):?><script src="/assets/vin-decoder.js?v=20261220" defer></script><?php endif;?></body></html>
