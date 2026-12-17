@@ -15,6 +15,9 @@
  *      vehicleData (Drzwi, Pojemność, Moc, Lakier, Tapicerka, Poziom integracji…), standardEquipment, optionalEquipment,
  *      fillQuantity (ilości płynów), technicalCampaigns — wszystko jako listy {key, value}.
  *   3. Zapas: żądanie RSC strony z ciasteczkiem .FrogzeeCommerce.Vin i odczyt tabel z drzewa elementów.
+ *   4. Ceny OE: GET „Zakres przeglądów i napraw” (z ciasteczkiem pojazdu) → pakiety {id, name, seName};
+ *      GET /<seName>?categoryId=… → product.associatedProducts (części dopasowane do auta, sku = nr BMW);
+ *      akcja ceny (BAWARIA_PRICE_ACTION_ID) z treścią ["<productId>"] → unitPrice.final.gross (cena konta).
  *
  * Sesja: ciasteczka konta B2B (.FrogzeeCommerce.Authentication itd.) z panelu /admin.php (api/data/bawaria-session.json)
  * albo z BAWARIA_COOKIE w .env. Ciasteczka odświeżone przez sklep są zapisywane z powrotem. Po wygaśnięciu sesji
@@ -40,6 +43,8 @@ final class BkBawariaClient
     /** @var array<string,string> */
     private array $cookies = [];
     private bool $triedLogin = false;
+    /** Ciasteczko .FrogzeeCommerce.Vin ostatnio wybranego pojazdu (do stron zależnych od auta, np. cen części). */
+    private string $selectedVinCookie = '';
     public string $lastError = '';
 
     public function __construct()
@@ -408,9 +413,43 @@ final class BkBawariaClient
                 $this->lastError = '';
                 return $recent;
             }
+            // Ostatnia próba: akcja wyboru pojazdu z wpisanym numerem (jak ręczne wpisanie w pole VIN).
+            // Wynik przyjmujemy tylko, gdy sklep zwróci pojazd o VIN kończącym się na $vin7.
+            $probe = $this->selectProbe($vin7);
+            if ($probe) {
+                $this->lastError = '';
+                return $probe;
+            }
             $this->lastError = $found === null
                 ? 'Wyszukiwarka VIN sklepu jest niedostępna (' . rtrim($err, '.') . '), a pojazdu nie ma na liście ostatnio wybieranych na koncie sklepu.'
                 : $err;
+        }
+        return $found;
+    }
+
+    /** Akcja wyboru pojazdu z samym numerem VIN; kandydaci z odpowiedzi (lastFilters / vehicleInfo). */
+    private function selectProbe(string $vin7): array
+    {
+        $selectId = (string) bk_env('BAWARIA_SELECT_ACTION_ID', '602800b302447518dcf7fd8e16dd508043f40534a3');
+        if ($selectId === '' || bk_env_bool('BAWARIA_NO_PROBE')) {
+            return [];
+        }
+        $headers = $this->rscHeaders('/') + ['Next-Action' => $selectId];
+        unset($headers['RSC'], $headers['Next-Url']);
+        $res = $this->authed('POST', $this->base . '/', $headers, [
+            '_1_catalogId' => (string) bk_env('BAWARIA_CATALOG_ID', '68481e5f7e32dc54f5266541'),
+            '_1_vin' => json_encode(['type' => '0', 'value' => $vin7, 'label' => $vin7]),
+            '0' => '[{"success":true,"errors":[]},"$K1"]',
+        ]);
+        if ($res === null) {
+            return [];
+        }
+        $found = self::candidates($res['body'], $vin7);
+        if (!$found) {
+            $info = bk_bawaria_vehicle_info($res['body']);
+            if ($info !== null && str_ends_with($info['fields']['vin'], $vin7)) {
+                $this->lastError = 'Sklep rozpoznał pojazd ' . $info['fields']['vin'] . ', ale nie podał jego identyfikatora — wybierz go raz w sklepie.';
+            }
         }
         return $found;
     }
@@ -520,6 +559,7 @@ final class BkBawariaClient
     {
         $vinJson = json_encode(['type' => $candidate['type'], 'value' => $candidate['value'], 'label' => $candidate['label']], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: '';
         $vinCookie = rawurlencode($vinJson);
+        $this->selectedVinCookie = $vinCookie;
         $vehicle = bk_bawaria_vehicle_base($candidate['parsed']);
 
         // 1) Akcja wyboru pojazdu (dokładnie jak w przeglądarce) → obiekt vehicleInfo.
@@ -627,6 +667,173 @@ final class BkBawariaClient
         }
         $prices = array_filter($prices, static fn($p) => $p > 1 && $p < 100000);
         return $prices ? (float) min($prices) : null;
+    }
+
+    /* ======================= Ceny części OE ======================= */
+
+    /**
+     * Ceny zakupu (brutto, po rabacie konta) dla pakietów wyceny, dla pojazdu wybranego w decodeVin().
+     * Źródło: „Zakres przeglądów i napraw” sklepu dla wybranego auta → pakiet → dopasowane części → akcja ceny.
+     * Zwraca [jobKey => float|null]. Wartości nie opuszczają serwera (w wycenie tylko widełki po narzucie).
+     */
+    public function jobPrices(array $vehicle, array $jobKeys, array $jobs): array
+    {
+        $out = [];
+        foreach ($jobKeys as $key) {
+            $out[$key] = null;
+        }
+        if ($this->selectedVinCookie === '') {
+            return $out;
+        }
+        try {
+            if (in_array('oil', $jobKeys, true)) {
+                $out['oil'] = $this->oilServicePrice($vehicle);
+            }
+        } catch (Throwable) {
+        }
+        // Pozostałe pakiety: tylko przy skonfigurowanej wyszukiwarce części (BAWARIA_SEARCH_PATH).
+        if (bk_env('BAWARIA_SEARCH_PATH') !== null) {
+            foreach ($jobKeys as $key) {
+                if ($out[$key] !== null || !isset($jobs[$key])) {
+                    continue;
+                }
+                $sum = 0.0;
+                foreach ($jobs[$key]['parts'] as [$label, $query, $qty]) {
+                    $price = $this->partPrice((string) ($vehicle['vin'] ?? ''), $query);
+                    if ($price === null) {
+                        $sum = null;
+                        break;
+                    }
+                    $sum += $price * $qty;
+                }
+                $out[$key] = $sum;
+            }
+        }
+        return $out;
+    }
+
+    /** Serwis olejowy: najtańszy zalecany olej × ilość z katalogu (pełne butelki 1 l) + części z pakietu „Wymiana oleju”. */
+    private function oilServicePrice(array $vehicle): ?float
+    {
+        $groups = $this->serviceGroups();
+        $oilGroup = $changeGroup = null;
+        foreach ($groups as $g) {
+            if ($oilGroup === null && preg_match('/^olej silnikowy/iu', $g['name'])) {
+                $oilGroup = $g;
+            } elseif ($changeGroup === null && preg_match('/wymiana oleju/iu', $g['name']) && !preg_match('/zestaw|inspekcj/iu', $g['name'])) {
+                $changeGroup = $g;
+            }
+        }
+        if ($oilGroup === null || $changeGroup === null) {
+            return null;
+        }
+        $liters = null;
+        foreach ((array) ($vehicle['fluids'] ?? []) as $f) {
+            if (preg_match('/^silnik/iu', (string) ($f['name'] ?? '')) && preg_match('/(\d+(?:[.,]\d+)?)/', (string) ($f['value'] ?? ''), $m)) {
+                $liters = (float) str_replace(',', '.', $m[1]);
+            }
+        }
+        if (!$liters) {
+            return null;
+        }
+        $oilPerLiter = null;
+        foreach ($this->groupParts($oilGroup['seName']) as $part) {
+            if (!preg_match('/1000\s*ML|1\s*L\b/i', $part['name'])) {
+                continue; // tylko butelki 1 l, by cena za litr była jednoznaczna
+            }
+            $price = $this->productPrice($part['id']);
+            if ($price !== null && ($oilPerLiter === null || $price < $oilPerLiter)) {
+                $oilPerLiter = $price;
+            }
+        }
+        if ($oilPerLiter === null) {
+            return null;
+        }
+        $sum = $oilPerLiter * ceil($liters);
+        $parts = array_filter($this->groupParts($changeGroup['seName']), static fn($p) => !preg_match('/\b(oil|olej)\b/iu', $p['name']));
+        if (!$parts) {
+            return null;
+        }
+        foreach ($parts as $part) {
+            $price = $this->productPrice($part['id']);
+            if ($price === null) {
+                return null;
+            }
+            $sum += $price * $part['qty'];
+        }
+        return $sum;
+    }
+
+    /** Pakiety z „Zakres przeglądów i napraw” dla wybranego pojazdu: [{id, name, seName, sku}]. */
+    private function serviceGroups(): array
+    {
+        $path = (string) bk_env('BAWARIA_SERVICE_PATH', '/zakres-przeglądów-i-napraw');
+        $url = $this->base . implode('/', array_map('rawurlencode', explode('/', $path)));
+        $res = $this->authed('GET', $url . '?_rsc=' . substr(sha1((string) microtime(true)), 0, 12), $this->rscHeaders($path), null, [self::VIN_COOKIE => $this->selectedVinCookie]);
+        $groups = [];
+        if ($res === null) {
+            return $groups;
+        }
+        BkRsc::walk(BkRsc::parse($res['body']), static function ($node) use (&$groups): void {
+            if (is_array($node) && isset($node['products']) && is_array($node['products'])) {
+                foreach ($node['products'] as $p) {
+                    if (is_array($p) && isset($p['id'], $p['seName'], $p['name'])) {
+                        $groups[(string) $p['id']] = ['id' => (string) $p['id'], 'name' => bk_bawaria_text($p['name']), 'seName' => bk_bawaria_text($p['seName']), 'sku' => (string) ($p['sku'] ?? '')];
+                    }
+                }
+            }
+        });
+        return array_values($groups);
+    }
+
+    /** Części dopasowane do pojazdu w pakiecie: [{id, name, sku, qty}]. */
+    private function groupParts(string $seName): array
+    {
+        $cat = (string) bk_env('BAWARIA_SERVICE_CATEGORY_ID', '68491cc31c2731f9c6fd0aec');
+        $path = '/' . $seName;
+        $res = $this->authed('GET', $this->base . '/' . rawurlencode($seName) . '?categoryId=' . rawurlencode($cat) . '&_rsc=' . substr(sha1((string) microtime(true)), 0, 12),
+            $this->rscHeaders($path), null, [self::VIN_COOKIE => $this->selectedVinCookie]);
+        $parts = [];
+        if ($res === null) {
+            return $parts;
+        }
+        BkRsc::walk(BkRsc::parse($res['body']), static function ($node) use (&$parts): void {
+            if (is_array($node) && isset($node['product']['associatedProducts']) && is_array($node['product']['associatedProducts'])) {
+                foreach ($node['product']['associatedProducts'] as $p) {
+                    if (!is_array($p) || !isset($p['id']) || !empty($p['notApplicable'])) {
+                        continue;
+                    }
+                    $qty = 1.0;
+                    foreach ((array) ($p['customProperties'] ?? []) as $cp) {
+                        if (is_array($cp) && preg_match('/^ilo/iu', bk_bawaria_text($cp['key'] ?? '')) && preg_match('/^\d+(?:[.,]\d+)?$/', (string) ($cp['value'] ?? ''))) {
+                            $qty = (float) str_replace(',', '.', (string) $cp['value']);
+                        }
+                    }
+                    $parts[(string) $p['id']] = ['id' => (string) $p['id'], 'name' => bk_bawaria_text($p['name'] ?? ''), 'sku' => (string) ($p['sku'] ?? ''), 'qty' => $qty];
+                }
+            }
+        });
+        return array_values($parts);
+    }
+
+    /** Cena produktu (akcja ceny sklepu): unitPrice.final.gross — cena brutto po rabacie konta. */
+    public function productPrice(string $productId): ?float
+    {
+        $actionId = (string) bk_env('BAWARIA_PRICE_ACTION_ID', '7f57f0acc681d5c9230f4d17f56d66c901435d3497');
+        $headers = $this->rscHeaders('/') + ['Next-Action' => $actionId, 'Content-Type' => 'text/plain;charset=UTF-8'];
+        unset($headers['RSC'], $headers['Next-Url']);
+        $res = $this->authed('POST', $this->base . '/', $headers, json_encode([$productId]) ?: '[]');
+        if ($res === null) {
+            return null;
+        }
+        $price = null;
+        BkRsc::walk(BkRsc::parse($res['body']), static function ($node) use (&$price, $productId): void {
+            if ($price === null && is_array($node) && ($node['productId'] ?? null) === $productId && is_array($node['unitPrice'] ?? null)) {
+                $u = $node['unitPrice'];
+                $price = bk_bawaria_money($u['final']['gross'] ?? null) ?? bk_bawaria_money($u['regular']['gross'] ?? null);
+            }
+        });
+        return $price;
     }
 
     public static function dom(string $html): ?DOMXPath
@@ -802,6 +1009,16 @@ function bk_bawaria_vehicle_base(array $p): array
         'drive_hint' => preg_match('/\d[a-z]{0,2}X$/', $model) ? 'xdrive' : '',
         'standard' => [], 'sa' => [], 'fluids' => [], 'extra' => [], 'campaigns' => [],
     ];
+}
+
+/** "1 234,56 zł" → 1234.56 */
+function bk_bawaria_money(mixed $s): ?float
+{
+    if (!is_string($s) || !preg_match('/(\d[\d\s\x{00A0}.]*,\d{2}|\d+(?:\.\d{2})?)/u', $s, $m)) {
+        return null;
+    }
+    $v = str_contains($m[1], ',') ? (float) str_replace([' ', "\u{00A0}", '.', ','], ['', '', '', '.'], $m[1]) : (float) $m[1];
+    return $v > 0 ? $v : null;
 }
 
 /** Naprawa podwójnie zakodowanego UTF-8 ("SkÃ³ra" → "Skóra"), jeśli występuje. */

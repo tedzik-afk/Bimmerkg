@@ -139,19 +139,13 @@ if (!is_array($vehicle)) {
             }
             if (is_array($result) && ($result['standard'] || $result['sa'])) {
                 $vehicle = $result;
-                $jobs = bk_pricing_jobs();
-                foreach (bk_pricing_jobs_for($vehicle, bk_engine_family((string) $vehicle['engine_code'])) as $key) {
-                    $sumOe = 0.0;
-                    $complete = true;
-                    foreach ($jobs[$key]['parts'] as [$label, $query, $qty]) {
-                        $price = $client->partPrice((string) $vehicle['vin'], $query);
-                        if ($price === null) {
-                            $complete = false;
-                            break;
-                        }
-                        $sumOe += $price * $qty;
-                    }
-                    $live[$key]['oe'] = $complete ? $sumOe : null;
+                // Ceny OE z katalogu (cena zakupu konta) — zostają na serwerze, w wycenie tylko widełki po narzucie.
+                $forPrices = $vehicle;
+                $forPrices['drive'] = (string) (($vehicle['drive'] ?? '') ?: ($vehicle['drive_hint'] ?? ''));
+                $forPrices['sa'] = array_merge((array) ($vehicle['standard'] ?? []), (array) ($vehicle['sa'] ?? []));
+                $keys = bk_pricing_jobs_for($forPrices, bk_engine_family((string) $vehicle['engine_code']));
+                foreach ($client->jobPrices($vehicle, $keys, bk_pricing_jobs()) as $key => $oe) {
+                    $live[$key]['oe'] = $oe;
                 }
             } else {
                 $error = $client->lastError;
