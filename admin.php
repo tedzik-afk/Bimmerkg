@@ -2,6 +2,8 @@
 /**
  * BIMMERKINGZ — panel klientów dekodera VIN (/admin.php).
  * Dostęp: hasło ADMIN_PASSWORD z pliku .env. Lista kont, sprawdzone numery VIN, wyszukiwarka i eksport CSV.
+ * Sekcja „Katalog Bawaria Motors”: status połączenia, zapis ciasteczek sesji sklepu (api/data, nigdy nie są
+ * wyświetlane z powrotem) i próbne wyszukiwanie VIN (bez cen).
  */
 declare(strict_types=1);
 require __DIR__ . '/api/bootstrap.php';
@@ -49,6 +51,43 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 }
 
 $isAdmin = $configured && isset($_SESSION['bk_admin']) && (int) $_SESSION['bk_admin'] > time() - 8 * 3600;
+
+// Katalog Bawaria Motors — akcje dostępne tylko po zalogowaniu (token CSRF sprawdzony wyżej).
+$catMsg = '';
+$catTest = null;
+if ($isAdmin && ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+    require_once __DIR__ . '/api/lib/bawaria.php';
+    $action = (string) ($_POST['action'] ?? '');
+    if ($action === 'bawaria_cookie') {
+        $catMsg = BkBawariaClient::saveCookie((string) ($_POST['cookie'] ?? ''))
+            ? 'Zapisano ciasteczka sesji katalogu.'
+            : 'Nie zapisano: w wklejonym tekście brak ciasteczka .FrogzeeCommerce.Authentication.';
+    } elseif ($action === 'bawaria_clear') {
+        BkBawariaClient::clearCookie();
+        $catMsg = 'Usunięto ciasteczka zapisane w panelu.';
+    } elseif ($action === 'bawaria_test') {
+        $tv = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string) ($_POST['vin'] ?? '')) ?? '');
+        if (!preg_match('/^(?:[A-HJ-NPR-Z0-9]{7}|[A-HJ-NPR-Z0-9]{17})$/', $tv)) {
+            $catMsg = 'Podaj 7 ostatnich znaków VIN lub pełny VIN.';
+        } elseif (!BkBawariaClient::configured()) {
+            $catMsg = 'Katalog nie jest skonfigurowany (brak ciasteczek i danych logowania).';
+        } else {
+            $client = new BkBawariaClient();
+            try {
+                $catTest = $client->decodeVin($tv);
+            } catch (Throwable) {
+                $catTest = null;
+            }
+            if ($catTest === null) {
+                $catMsg = $client->lastError ?: 'Brak wyniku.';
+            }
+        }
+    }
+}
+if ($isAdmin) {
+    require_once __DIR__ . '/api/lib/bawaria.php';
+    $catStatus = BkBawariaClient::status();
+}
 
 $rows = [];
 if ($isAdmin) {
@@ -107,6 +146,15 @@ $totalVins = array_sum(array_map(static fn($r) => count($r['vins']), $rows));
 <title>Panel klientów — BIMMERKINGZ</title>
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/bk-neue.css?v=20261215">
+<style>
+.nk-admin-catalog{max-width:none;margin:40px 0 24px}
+.nk-admin-catalog textarea{width:100%;font:13px/1.4 ui-monospace,monospace;padding:10px;border:1px solid var(--line-strong)}
+.nk-admin-inline{display:inline-flex;flex-wrap:wrap;align-items:stretch;gap:8px;margin:12px 12px 0 0;vertical-align:top}
+.nk-admin-inline .nk-btn{width:auto}
+.nk-admin-inline input{min-height:48px;padding:10px 14px;border:1px solid var(--line-strong);min-width:min(320px,100%);font-family:ui-monospace,monospace;text-transform:uppercase}
+.nk-admin-inline .nk-btn-ghost,.nk-admin-catalog .nk-btn-ghost{color:var(--ink);border-color:var(--line-strong);background:#fff}
+.nk-admin-test{margin-top:20px;padding-top:16px;border-top:1px solid var(--line-strong)}
+</style>
 </head>
 <body class="bk-admin">
 <header class="nk-header"><div class="nk-shell nk-header-inner"><a class="nk-brand" href="/"><strong>BIMMERKINGZ</strong><span>Panel klientów dekodera VIN</span></a>
@@ -147,6 +195,33 @@ $totalVins = array_sum(array_map(static fn($r) => count($r['vins']), $rows));
       </tbody>
     </table>
   </div>
+  <section class="nk-card nk-admin-card nk-admin-catalog" id="katalog">
+    <span class="nk-eyebrow">Dekoder VIN — źródło danych</span><h2>Katalog Bawaria Motors</h2>
+    <p>Status: <strong><?= $catStatus['ok'] ? 'połączenie działa' : ($catStatus['checked'] ? 'błąd' : 'jeszcze nie sprawdzano') ?></strong><?= !$catStatus['ok'] && $catStatus['message'] !== '' ? ' — ' . a($catStatus['message']) : '' ?><?= $catStatus['checked'] ? ' <span class="nk-muted">(' . a($catStatus['checked']) . ')</span>' : '' ?><br>
+    Sesja: <?= $catStatus['cookie_source'] !== '' ? 'ciasteczka z: ' . a($catStatus['cookie_source']) . ($catStatus['cookie_updated'] ? ' · ' . a($catStatus['cookie_updated']) : '') : 'brak zapisanych ciasteczek' ?> ·
+    Logowanie automatyczne: <?= $catStatus['has_login'] ? 'tak (BAWARIA_EMAIL/PASSWORD)' : 'nie' ?> ·
+    BAWARIA_VIN_ACTION_ID: <?= $catStatus['action_id'] ? 'ustawione' : '<strong>brak — wymagane</strong>' ?></p>
+    <?php if ($catMsg !== ''): ?><p class="nk-alert" role="status"><?= a($catMsg) ?></p><?php endif; ?>
+    <form method="post" class="nk-form" autocomplete="off"><input type="hidden" name="csrf" value="<?= a($csrf) ?>"><input type="hidden" name="action" value="bawaria_cookie">
+      <label>Ciasteczka zalogowanej sesji sklepu (nagłówek Cookie z DevTools → Network)<textarea name="cookie" rows="3" required spellcheck="false" placeholder=".FrogzeeCommerce.Authentication=…; .FrogzeeCommerce.LanguageId=…"></textarea></label>
+      <p class="nk-muted">Zapisane ciasteczka nie są tu ponownie wyświetlane. Sklep odświeża je automatycznie; po wylogowaniu w przeglądarce trzeba wkleić nowe.</p>
+      <button class="nk-btn nk-btn-primary" type="submit">Zapisz sesję</button></form>
+    <form method="post" class="nk-admin-inline"><input type="hidden" name="csrf" value="<?= a($csrf) ?>"><input type="hidden" name="action" value="bawaria_clear"><button class="nk-btn nk-btn-ghost" type="submit">Usuń zapisane ciasteczka</button></form>
+    <form method="post" class="nk-admin-inline"><input type="hidden" name="csrf" value="<?= a($csrf) ?>"><input type="hidden" name="action" value="bawaria_test">
+      <input type="text" name="vin" maxlength="17" placeholder="Test: 7 ostatnich znaków lub pełny VIN" aria-label="VIN do testu" value="<?= a((string) ($_POST['vin'] ?? '')) ?>">
+      <button class="nk-btn nk-btn-ghost" type="submit">Sprawdź w katalogu</button></form>
+    <?php if (is_array($catTest)): ?>
+      <div class="nk-admin-test">
+      <?php if (isset($catTest['choices'])): ?>
+        <p>Kilka pojazdów pasuje do tej końcówki:</p><ul><?php foreach ($catTest['choices'] as $c): ?><li><code><?= a($c['label']) ?></code></li><?php endforeach; ?></ul>
+      <?php else: ?>
+        <dl class="nk-spec"><?php foreach (['vin' => 'VIN', 'region' => 'Region', 'series' => 'Seria', 'type' => 'Typ', 'model' => 'Model', 'body' => 'Nadwozie', 'gearbox' => 'Przekładnia', 'engine_code' => 'Silnik', 'production_date' => 'Data produkcji'] as $k => $l): ?><div><dt><?= a($l) ?></dt><dd><?= a((string) ($catTest[$k] ?? '')) ?: '—' ?></dd></div><?php endforeach; ?></dl>
+        <p>Wyposażenie seryjne: <strong><?= count($catTest['standard']) ?></strong> · Opcje SA/FA: <strong><?= count($catTest['sa']) ?></strong> · Płyny: <strong><?= count($catTest['fluids']) ?></strong></p>
+        <p class="nk-muted"><?= a(implode(', ', array_map(static fn($r) => $r['code'], array_slice(array_merge($catTest['standard'], $catTest['sa']), 0, 40)))) ?></p>
+      <?php endif; ?>
+      </div>
+    <?php endif; ?>
+  </section>
   <p class="nk-muted nk-admin-note">Dane osobowe klientów — przetwarzaj zgodnie z RODO. Eksport CSV (separator „;”, UTF-8) otwiera się poprawnie w Excelu.</p>
   <script>
   (()=>{const i=document.querySelector('[data-admin-filter]'),t=document.querySelector('[data-admin-table] tbody');if(!i||!t)return;

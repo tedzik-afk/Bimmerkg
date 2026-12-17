@@ -110,26 +110,34 @@
       setMsg(vinMsg, res.error || 'Nie udało się zdekodować VIN.', 'error');
       return;
     }
-    current = res;
     history.replaceState(null, '', '/dekoder-vin');
+    if (res.choices) { renderChoices(res); return; }
+    current = res;
     renderResult(res);
   }
 
   /* ---------- Widok wyniku ---------- */
-  function specRows(r) {
-    const v = r.vehicle, l = r.local || {};
-    return [
-      ['Model', v.model], ['Nadwozie / seria', v.body], ['Data produkcji', v.production_date || (l.model_year_hint ? 'rok modelowy ok. ' + l.model_year_hint : '')],
-      ['Kod silnika', v.engine_code], ['Moc', v.power], ['Skrzynia biegów', v.gearbox], ['Napęd', v.drive],
-      ['Kod lakieru', v.paint || (r.source === 'ai' ? 'potwierdzimy w ISTA' : '')], ['Tapicerka', v.upholstery || (r.source === 'ai' ? 'potwierdzimy w ISTA' : '')],
-      ['Producent', l.manufacturer], ['Kod typu (VIN 4–7)', l.type_code]
-    ];
+  /** Kilka pojazdów z tą samą końcówką VIN — wybór pełnego numeru. */
+  function renderChoices(r) {
+    resultBox.append(h('section', { class: 'nk-panel nk-vin-choices', 'aria-label': 'Wybierz pojazd' },
+      h('div', { class: 'nk-panel-head' }, h('h3', null, 'Wybierz swój pojazd')),
+      h('div', { class: 'nk-panel-body' }, h('p', { class: 'nk-muted' }, r.notice || ''),
+        h('ul', null, r.choices.map(c => h('li', null, h('button', { type: 'button', class: 'nk-btn nk-btn-ghost', onclick: () => { vinInput.value = c.vin; decode(c.vin); } },
+          h('code', null, c.vin), ' ', c.label.replace(c.vin, '').trim())))))));
   }
 
-  /** Nagłówek listy wyposażenia zależny od źródła danych (katalog vs szacunek AI). */
-  const saTitle = r => (r.source === 'ai' ? 'Typowe wyposażenie SA/FA dla modelu — szacunek AI' : 'Wyposażenie fabryczne SA/FA');
+  /** Dane pojazdu dokładnie w układzie katalogu. */
+  function specRows(r) {
+    const v = r.vehicle;
+    return [
+      ['VIN', v.vin || r.vin], ['Region', v.region], ['Seria', v.series], ['Typ', v.type], ['Model', v.model], ['Nadwozie', v.body],
+      ['Przekładnia', v.gearbox], ['Silnik', v.engine_code], ['Data produkcji', v.production_date],
+      ['Moc', v.power], ['Napęd', v.drive], ['Lakier', v.paint], ['Tapicerka', v.upholstery]
+    ].filter(([k, val]) => val || ['VIN', 'Region', 'Seria', 'Typ', 'Model', 'Nadwozie', 'Przekładnia', 'Silnik', 'Data produkcji'].includes(k));
+  }
+  const vehicleTitle = v => [v.series, v.model].filter(Boolean).join(' ') || 'Pojazd z katalogu BMW';
 
-  /** Grupuje kody SA w kolejności grup przekazanej z API. */
+  /** Grupuje kody w kolejności grup tematycznych przekazanej z API. */
   function groupSa(r, items) {
     const order = (r.vehicle.sa_groups || []);
     const map = new Map();
@@ -139,34 +147,42 @@
       return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib);
     });
   }
+  const sections = r => [['Opcje SA/FA', r.vehicle.sa || []], ['Wyposażenie seryjne', r.vehicle.standard || []]];
 
   function renderResult(r) {
     const v = r.vehicle;
     const frag = document.createDocumentFragment();
-    if (r.notice) frag.append(h('p', { class: 'nk-vin-notice' + (r.source === 'ai' ? ' is-ai' : '') }, r.notice,
-      r.ai_confidence ? ' Pewność identyfikacji modelu: ' + r.ai_confidence + '.' : ''));
+    if (r.notice) frag.append(h('p', { class: 'nk-vin-notice' }, r.notice));
     frag.append(h('div', { class: 'nk-vin-head' },
-      h('div', null, h('span', { class: 'nk-eyebrow' }, 'Wynik dekodowania'), h('h2', null, v.model || 'BMW — dane z numeru VIN')),
-      h('code', null, r.vin)));
+      h('div', null, h('span', { class: 'nk-eyebrow' }, r.source === 'demo' ? 'Tryb demo' : 'Dane fabryczne z katalogu BMW'), h('h2', null, vehicleTitle(v))),
+      h('code', null, v.vin || r.vin)));
     const dl = h('dl', { class: 'nk-spec' });
-    specRows(r).forEach(([k, val]) => dl.append(h('div', null, h('dt', null, k), h('dd', /^Kod (silnika|typu)/.test(k) && val ? { class: 'nk-code' } : null, val || '—'))));
+    specRows(r).forEach(([k, val]) => dl.append(h('div', null, h('dt', null, k), h('dd', (k === 'Silnik' || k === 'VIN') && val ? { class: 'nk-code' } : null, val || '—'))));
     frag.append(dl);
 
-    // Wyposażenie SA + bolączki
+    // Wyposażenie: opcje SA/FA + seryjne, z wyszukiwarką
     const list = h('ul', { class: 'nk-sa-list' });
+    const total = (v.sa || []).length + (v.standard || []).length;
     const fill = q => {
       list.textContent = '';
       const needle = (q || '').trim().toLowerCase();
-      const items = (v.sa || []).filter(s => !needle || (s.code + ' ' + s.name).toLowerCase().includes(needle));
-      if (!items.length) list.append(h('li', null, h('span', null, '—'), h('span', null, (v.sa || []).length ? 'Brak pozycji pasujących do wyszukiwania.' : 'Lista wyposażenia będzie dostępna po połączeniu z katalogiem — potwierdzimy ją telefonicznie.')));
-      groupSa(r, items).forEach(([group, rows]) => {
-        list.append(h('li', { class: 'nk-sa-group' }, h('span', null, group), h('small', null, String(rows.length))));
-        rows.forEach(s => list.append(h('li', null, h('code', null, s.code), h('span', null, s.name))));
+      let shown = 0;
+      sections(r).forEach(([title, all]) => {
+        const items = all.filter(s => !needle || (s.code + ' ' + s.name).toLowerCase().includes(needle));
+        if (!items.length && needle) return;
+        list.append(h('li', { class: 'nk-sa-section' }, h('span', null, title), h('small', null, String(all.length))));
+        if (!items.length) list.append(h('li', null, h('span', null, '—'), h('span', null, 'Katalog nie podaje pozycji w tej sekcji.')));
+        groupSa(r, items).forEach(([group, rows]) => {
+          list.append(h('li', { class: 'nk-sa-group' }, h('span', null, group), h('small', null, String(rows.length))));
+          rows.forEach(s => list.append(h('li', null, h('code', null, s.code), h('span', null, s.name))));
+        });
+        shown += items.length;
       });
+      if (!shown && needle) list.append(h('li', null, h('span', null, '—'), h('span', null, 'Brak pozycji pasujących do wyszukiwania.')));
     };
     fill('');
     const saPanel = h('section', { class: 'nk-panel', 'aria-label': 'Wyposażenie fabryczne' },
-      h('div', { class: 'nk-panel-head' }, h('h3', null, saTitle(r) + ' (' + (v.sa || []).length + ')'),
+      h('div', { class: 'nk-panel-head' }, h('h3', null, 'Wyposażenie fabryczne (' + total + ')'),
         h('button', { type: 'button', class: 'nk-btn nk-btn-primary', onclick: e => downloadPdf(r, e.currentTarget) }, 'POBIERZ SPECYFIKACJĘ PDF')),
       h('div', { class: 'nk-panel-body' },
         h('input', { type: 'search', class: 'nk-sa-search', placeholder: 'Szukaj po kodzie lub nazwie, np. 2TB, xDrive, ogrzewanie', 'aria-label': 'Szukaj w wyposażeniu', oninput: e => fill(e.target.value) }),
@@ -178,6 +194,13 @@
       h('div', { class: 'nk-panel-head' }, h('h3', null, 'Bolączki i zalecenia dla tego silnika / wyposażenia')),
       h('div', { class: 'nk-panel-body' }, adv));
     frag.append(h('div', { class: 'nk-vin-grid' }, saPanel, advPanel));
+    if ((v.fluids || []).length) {
+      frag.append(h('section', { class: 'nk-panel nk-fluids', 'aria-label': 'Ilość płynów' },
+        h('div', { class: 'nk-panel-head' }, h('h3', null, 'Ilość płynów (' + v.fluids.length + ')')),
+        h('div', { class: 'nk-panel-body' }, h('table', { class: 'nk-fluids-table' },
+          h('thead', null, h('tr', null, h('th', { scope: 'col' }, 'Płyn / układ'), h('th', { scope: 'col' }, 'Ilość'))),
+          h('tbody', null, v.fluids.map(f => h('tr', null, h('td', null, f.name), h('td', null, f.value))))))));
+    }
 
     // Wycena
     const quotesBox = h('div', { class: 'nk-quotes' });
@@ -205,7 +228,7 @@
         variant.brands && variant.brands.length ? h('p', { class: 'nk-muted', style: 'margin:8px 0 0;font-size:.8rem' }, 'Producenci: ' + variant.brands.join(', ')) : null);
       const summary = [
         'Wycena z Dekodera VIN (bimmerkingz.pl)', 'VIN: ' + r.vin,
-        'Auto: ' + [r.vehicle.model, r.vehicle.engine_code].filter(Boolean).join(' · '),
+        'Auto: ' + [vehicleTitle(r.vehicle), r.vehicle.body, r.vehicle.engine_code].filter(Boolean).join(' · '),
         'Usługa: ' + q.name, 'Tryb: ' + (mode === 'fit' ? 'Części + montaż w BIMMERKINGZ Żory' : 'Sam zestaw części (wysyłka/odbiór)'),
         'Widełki OE: ' + pln(q.oe.min + labor) + '–' + pln(q.oe.max + labor) + ', OEM: ' + pln(q.oem.min + labor) + '–' + pln(q.oem.max + labor)
       ].join('\n');
@@ -256,14 +279,14 @@
       const ensure = need => { if (y + need > 282) { footer(); doc.addPage(); header(); } };
       const footer = () => {
         doc.setFont('Sans', 'normal'); doc.setFontSize(7.5); doc.setTextColor(120, 120, 125);
-        doc.text('Specyfikacja wygenerowana ' + new Date().toLocaleDateString('pl-PL') + ' na podstawie numeru VIN. Dane katalogowe mają charakter informacyjny. BMW jest znakiem towarowym BMW AG.', M, 288, { maxWidth: W - 2 * M - 22 });
+        doc.text('Specyfikacja wygenerowana ' + new Date().toLocaleDateString('pl-PL') + ' z katalogu części BMW na podstawie numeru VIN. BMW jest znakiem towarowym BMW AG.', M, 288, { maxWidth: W - 2 * M - 22 });
         doc.text('Strona ' + doc.getNumberOfPages(), W - M, 290, { align: 'right' });
       };
       header();
       doc.setTextColor(28, 28, 30); doc.setFont('Sans', 'bold'); doc.setFontSize(18);
       doc.text('Specyfikacja pojazdu', M, y); y += 7;
       doc.setFont('Sans', 'normal'); doc.setFontSize(10); doc.setTextColor(91, 91, 96);
-      doc.text('VIN: ' + r.vin + (r.vehicle.model ? '   •   ' + r.vehicle.model : ''), M, y); y += 9;
+      doc.text('VIN: ' + (r.vehicle.vin || r.vin) + '   •   ' + vehicleTitle(r.vehicle) + (r.source === 'demo' ? '   •   DANE DEMO' : '   •   dane fabryczne z katalogu BMW'), M, y); y += 9;
       // Tabela danych
       const rows = specRows(r).filter(([, v]) => v);
       doc.setFontSize(9.5);
@@ -275,33 +298,47 @@
         doc.text(doc.splitTextToSize(String(v), 110)[0], M + 62, y);
         y += 7;
       });
-      // Wyposażenie
-      y += 6; ensure(14);
-      doc.setFont('Sans', 'bold'); doc.setFontSize(12); doc.setTextColor(28, 28, 30);
-      doc.text(saTitle(r) + ': ' + (r.vehicle.sa || []).length, M, y); y += 3;
-      doc.setDrawColor(28, 105, 212); doc.setLineWidth(.5); doc.line(M, y, M + 24, y); y += 6;
-      if (r.source === 'ai') {
-        doc.setFont('Sans', 'normal'); doc.setFontSize(8.5); doc.setTextColor(150, 100, 20);
-        const note = doc.splitTextToSize('Lista szacunkowa: typowa konfiguracja dla kodu typu i rocznika z numeru VIN, a nie odczyt danych fabrycznych egzemplarza. Rzeczywiste kody SA potwierdzimy w ISTA / katalogu BMW.', W - 2 * M);
-        doc.text(note, M, y); y += note.length * 4 + 3;
-      }
-      groupSa(r, r.vehicle.sa || []).forEach(([group, rows]) => {
-        ensure(16);
-        doc.setFillColor(238, 243, 251); doc.rect(M, y - 4.4, W - 2 * M, 6.6, 'F');
-        doc.setFont('Sans', 'bold'); doc.setFontSize(9); doc.setTextColor(18, 72, 153);
-        doc.text(group.toUpperCase() + '  (' + rows.length + ')', M + 2, y); y += 6.4;
-        doc.setFontSize(9);
-        rows.forEach(s => {
-          doc.setFont('Sans', 'normal'); doc.setFontSize(9);
-          const lines = doc.splitTextToSize(s.name || '', W - 2 * M - 26);
-          ensure(lines.length * 4.6 + 1.5);
-          doc.setFont('Sans', 'bold'); doc.setTextColor(28, 105, 212); doc.text(s.code, M + 2, y);
-          doc.setFont('Sans', 'normal'); doc.setTextColor(28, 28, 30); doc.text(lines, M + 26, y);
-          y += lines.length * 4.6 + 1.5;
+      // Wyposażenie: opcje SA/FA, potem seryjne
+      const sectionTitle = (title, n) => {
+        y += 6; ensure(20);
+        doc.setFont('Sans', 'bold'); doc.setFontSize(12); doc.setTextColor(28, 28, 30);
+        doc.text(title + ' (' + n + ')', M, y); y += 3;
+        doc.setDrawColor(28, 105, 212); doc.setLineWidth(.5); doc.line(M, y, M + 24, y); y += 6;
+      };
+      sections(r).forEach(([title, all]) => {
+        sectionTitle(title, all.length);
+        if (!all.length) { doc.setFont('Sans', 'normal'); doc.setFontSize(9); doc.text('Katalog nie podaje pozycji w tej sekcji.', M, y); y += 6; return; }
+        groupSa(r, all).forEach(([group, rows]) => {
+          ensure(16);
+          doc.setFillColor(238, 243, 251); doc.rect(M, y - 4.4, W - 2 * M, 6.6, 'F');
+          doc.setFont('Sans', 'bold'); doc.setFontSize(9); doc.setTextColor(18, 72, 153);
+          doc.text(group.toUpperCase() + '  (' + rows.length + ')', M + 2, y); y += 6.4;
+          rows.forEach(s => {
+            doc.setFont('Sans', 'normal'); doc.setFontSize(9);
+            const lines = doc.splitTextToSize(s.name || '', W - 2 * M - 26);
+            ensure(lines.length * 4.6 + 1.5);
+            doc.setFont('Sans', 'bold'); doc.setTextColor(28, 105, 212); doc.text(s.code, M + 2, y);
+            doc.setFont('Sans', 'normal'); doc.setTextColor(28, 28, 30); doc.text(lines, M + 26, y);
+            y += lines.length * 4.6 + 1.5;
+          });
+          y += 2;
         });
-        y += 2;
       });
-      if (!(r.vehicle.sa || []).length) { doc.setFont('Sans', 'normal'); doc.text('Lista wyposażenia niedostępna — potwierdzimy ją telefonicznie.', M, y); y += 6; }
+      // Ilość płynów
+      const fluids = r.vehicle.fluids || [];
+      if (fluids.length) {
+        sectionTitle('Ilość płynów', fluids.length);
+        fluids.forEach((f, i) => {
+          doc.setFont('Sans', 'normal'); doc.setFontSize(9);
+          const nl = doc.splitTextToSize(f.name || '', 92), vl = doc.splitTextToSize(f.value || '', W - 2 * M - 100);
+          const hgt = Math.max(nl.length, vl.length) * 4.4 + 2.6;
+          ensure(hgt);
+          if (i % 2 === 0) { doc.setFillColor(244, 244, 244); doc.rect(M, y - 4.4, W - 2 * M, hgt, 'F'); }
+          doc.setTextColor(28, 28, 30); doc.text(nl, M + 2, y);
+          doc.setFont('Sans', 'bold'); doc.text(vl, M + 98, y);
+          y += hgt;
+        });
+      }
       // Zalecenia
       if ((r.advice || []).length) {
         y += 6; ensure(14);
@@ -321,7 +358,7 @@
       doc.setTextColor(255, 255, 255); doc.setFont('Sans', 'bold'); doc.setFontSize(10);
       doc.text('Wycena części OE/OEM, montaż i wpis do książki serwisowej BMW (AOS): 883 133 330', M + 5, y + 8.6);
       footer();
-      doc.save('BIMMERKINGZ-specyfikacja-' + r.vin + '.pdf');
+      doc.save('BIMMERKINGZ-specyfikacja-' + (r.vehicle.vin || r.vin) + '.pdf');
     } catch (e) {
       setMsg(vinMsg, 'Nie udało się wygenerować PDF. Spróbuj ponownie lub użyj drukowania strony (Ctrl+P).', 'error');
     } finally {

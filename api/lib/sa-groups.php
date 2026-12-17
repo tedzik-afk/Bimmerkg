@@ -1,7 +1,8 @@
 <?php
 /**
  * Grupowanie kodów wyposażenia SA/FA do czytelnej prezentacji (ekran + PDF).
- * Grupa z katalogu/AI ma pierwszeństwo; w pozostałych przypadkach klasyfikacja po nazwie i kodzie.
+ * Kody i nazwy pochodzą wyłącznie z katalogu (wyposażenie seryjne i opcje SA/FA osobno); grupa tematyczna
+ * jest jedynie pomocą w czytaniu długiej listy (klasyfikacja po nazwie pozycji z katalogu).
  */
 declare(strict_types=1);
 
